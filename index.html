@@ -433,6 +433,8 @@ async function cloudPushAll(){
 
 
 
+const STORE_KEY = 'EVENTOS_V1';
+
 function seedData(){
   return {
     companies:[
@@ -1848,6 +1850,8 @@ function modalNewField(ev){
 
 function pageRegistration(){
   const ev = getActiveEvent();
+  if(!ev) return emptyEventState();
+  const checkedIn = ev.attendees.filter(a=>a.checkedIn).length;
   const checkedOut = ev.attendees.filter(a=>a.checkedOut).length;
   return `
     <div class="page-head">
