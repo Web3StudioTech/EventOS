@@ -1,0 +1,2585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#FF8A3D">
+<title>EventOS — Event Production Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0B0D10;
+  --surface:#15181D;
+  --surface2:#1C2026;
+  --surface3:#222730;
+  --border:#2A2F38;
+  --text:#ECEAE6;
+  --muted:#8A8F98;
+  --muted2:#5E636C;
+  --accent:#FF8A3D;
+  --accent-dim:#3A2A1C;
+  --live:#2DD4BF;
+  --live-dim:#16332F;
+  --danger:#FF5C5C;
+  --warning:#FFD166;
+  --radius:10px;
+  --display:'Space Grotesk',sans-serif;
+  --body:'Inter',sans-serif;
+  --mono:'JetBrains Mono',monospace;
+}
+[data-theme="light"]{
+  --bg:#F6F4F0;
+  --surface:#FFFFFF;
+  --surface2:#F1EEE8;
+  --surface3:#E7E2D9;
+  --border:#DEDAD2;
+  --text:#1B1D22;
+  --muted:#6E727A;
+  --muted2:#9CA0A6;
+  --accent:#E8703A;
+  --accent-dim:#FCE3D4;
+  --live:#0E8C7E;
+  --live-dim:#DCF2EE;
+  --danger:#D8434A;
+  --warning:#B8860B;
+}
+[data-theme="light"] .login-wrap{
+  background:
+    radial-gradient(circle at 20% 20%, rgba(232,112,58,0.07), transparent 40%),
+    radial-gradient(circle at 80% 80%, rgba(14,140,126,0.06), transparent 40%),
+    var(--bg);
+}
+[data-theme="light"] .btn-primary{color:#fff;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:var(--body);
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+
+/* ===== LOGIN ===== */
+.login-wrap{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255,138,61,0.08), transparent 40%),
+    radial-gradient(circle at 80% 80%, rgba(45,212,191,0.06), transparent 40%),
+    var(--bg);
+  padding:24px;
+}
+.login-card{
+  width:100%;max-width:920px;
+  display:grid;grid-template-columns:1.1fr 1fr;
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  overflow:hidden;
+}
+@media (max-width:760px){.login-card{grid-template-columns:1fr;}}
+.login-hero{
+  padding:48px 40px;border-right:1px solid var(--border);
+  display:flex;flex-direction:column;justify-content:space-between;
+  background:
+    repeating-linear-gradient(135deg, transparent, transparent 38px, rgba(255,255,255,0.012) 38px, rgba(255,255,255,0.012) 76px);
+}
+@media (max-width:760px){.login-hero{border-right:none;border-bottom:1px solid var(--border);}}
+.login-hero h1{
+  font-family:var(--display);font-size:34px;line-height:1.15;font-weight:700;
+  letter-spacing:-0.5px;margin-bottom:14px;
+}
+.login-hero h1 span{color:var(--accent);}
+.login-hero p{color:var(--muted);font-size:14.5px;line-height:1.6;max-width:380px;}
+.hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px;}
+.hero-tag{
+  font-family:var(--mono);font-size:11px;letter-spacing:0.04em;color:var(--muted);
+  border:1px solid var(--border);border-radius:999px;padding:5px 11px;
+  background:var(--surface2);
+}
+.cue-mark{
+  font-family:var(--mono);font-size:11px;color:var(--muted2);letter-spacing:0.15em;
+  display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:36px;
+}
+.cue-dot{width:7px;height:7px;border-radius:50%;background:var(--live);box-shadow:0 0 0 3px var(--live-dim);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+
+.login-form{padding:48px 40px;display:flex;flex-direction:column;}
+.login-form h2{font-family:var(--display);font-size:18px;margin-bottom:4px;}
+.login-form .sub{color:var(--muted);font-size:13px;margin-bottom:24px;}
+.role-grid{display:grid;gap:10px;margin-bottom:22px;}
+.role-opt{
+  border:1px solid var(--border);background:var(--surface2);border-radius:10px;
+  padding:14px 16px;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:12px;
+}
+.role-opt:hover{border-color:var(--accent);}
+.role-opt.active{border-color:var(--accent);background:var(--accent-dim);}
+.role-opt .ch{
+  font-family:var(--mono);font-size:11px;color:var(--muted2);border:1px solid var(--border);
+  border-radius:6px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.role-opt.active .ch{color:var(--accent);border-color:var(--accent);}
+.role-opt .role-info b{font-size:14px;display:block;font-weight:600;}
+.role-opt .role-info span{font-size:12px;color:var(--muted);}
+
+.field{margin-bottom:14px;}
+.field label{font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);display:block;margin-bottom:6px;font-family:var(--mono);}
+.field select, .field input{
+  width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);
+  padding:11px 12px;border-radius:8px;font-size:14px;font-family:var(--body);
+}
+.field select:focus, .field input:focus{outline:none;border-color:var(--accent);}
+
+.btn{
+  border:none;border-radius:8px;padding:12px 18px;font-family:var(--body);font-weight:600;
+  font-size:14px;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn-primary{background:var(--accent);color:#1A0F04;}
+.btn-primary:hover{background:#ffa15e;}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+.btn-ghost:hover{border-color:var(--accent);}
+.btn-danger{background:var(--surface2);color:var(--danger);border:1px solid var(--border);}
+.btn-sm{padding:7px 12px;font-size:12.5px;}
+.btn-block{width:100%;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+
+/* ===== SHELL ===== */
+#app.shell{display:flex;min-height:100vh;}
+.sidebar{
+  width:230px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;padding:0;position:sticky;top:0;height:100vh;
+}
+.brand{
+  padding:20px 20px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;
+}
+.brand-mark{
+  width:32px;height:32px;border-radius:8px;background:var(--accent);color:#1A0F04;
+  display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:15px;
+}
+.brand-text b{font-family:var(--display);font-size:15px;display:block;letter-spacing:-0.3px;}
+.brand-text span{font-size:11px;color:var(--muted);font-family:var(--mono);}
+
+.nav-section{padding:16px 12px;}
+.nav-label{font-family:var(--mono);font-size:10px;letter-spacing:0.15em;color:var(--muted2);padding:0 10px;margin-bottom:8px;text-transform:uppercase;}
+.nav-item{
+  display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;cursor:pointer;
+  color:var(--muted);font-size:13.5px;font-weight:500;margin-bottom:2px;transition:.12s;
+}
+.nav-item .num{font-family:var(--mono);font-size:11px;width:22px;height:22px;border:1px solid var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.nav-item:hover{color:var(--text);background:var(--surface2);}
+.nav-item.active{color:var(--text);background:var(--surface2);}
+.nav-item.active .num{border-color:var(--accent);color:var(--accent);}
+
+.sidebar-foot{margin-top:auto;padding:16px;border-top:1px solid var(--border);}
+.user-chip{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;background:var(--surface2);margin-bottom:10px;}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:12px;color:var(--accent);flex-shrink:0;}
+.user-chip .uinfo b{font-size:12.5px;display:block;}
+.user-chip .uinfo span{font-size:10.5px;color:var(--muted);font-family:var(--mono);}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column;}
+.topbar{
+  height:56px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;background:var(--bg);position:sticky;top:0;z-index:5;
+}
+.topbar-left{display:flex;align-items:center;gap:14px;}
+.onair{
+  display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:0.1em;
+  border:1px solid var(--live-dim);background:var(--live-dim);color:var(--live);border-radius:999px;padding:5px 12px;
+}
+.onair .dot{width:6px;height:6px;border-radius:50%;background:var(--live);animation:pulse 1.6s infinite;}
+.crumb{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:0.05em;}
+.crumb b{color:var(--text);}
+
+.content{padding:28px 32px;flex:1;}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:12px;}
+.page-head h1{font-family:var(--display);font-size:24px;font-weight:600;letter-spacing:-0.3px;}
+.page-head p{color:var(--muted);font-size:13px;margin-top:4px;}
+
+/* cards / grids */
+.grid{display:grid;gap:14px;}
+.cols-4{grid-template-columns:repeat(4,1fr);}
+.cols-3{grid-template-columns:repeat(3,1fr);}
+.cols-2{grid-template-columns:repeat(2,1fr);}
+@media (max-width:1100px){.cols-4{grid-template-columns:repeat(2,1fr);}.cols-3{grid-template-columns:repeat(2,1fr);}}
+@media (max-width:680px){.cols-4,.cols-3,.cols-2{grid-template-columns:1fr;}}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;}
+.stat-card .stat-label{font-family:var(--mono);font-size:10.5px;letter-spacing:0.12em;color:var(--muted);text-transform:uppercase;margin-bottom:10px;}
+.stat-card .stat-value{font-family:var(--display);font-size:28px;font-weight:700;}
+.stat-card .stat-sub{font-size:12px;color:var(--muted);margin-top:6px;}
+.stat-card .stat-sub.up{color:var(--live);}
+.stat-card .stat-sub.warn{color:var(--warning);}
+
+.section-title{font-family:var(--display);font-size:16px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;}
+.section-title .tag{font-family:var(--mono);font-size:10.5px;color:var(--muted);border:1px solid var(--border);padding:3px 9px;border-radius:999px;}
+
+/* tables */
+table{width:100%;border-collapse:collapse;}
+th{
+  text-align:left;font-family:var(--mono);font-size:10.5px;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--border);font-weight:500;
+}
+td{padding:12px;border-bottom:1px solid var(--border);font-size:13.5px;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--surface2);}
+
+.badge{font-family:var(--mono);font-size:10.5px;letter-spacing:0.06em;padding:3px 9px;border-radius:999px;border:1px solid var(--border);display:inline-flex;align-items:center;gap:6px;}
+.badge.green{color:var(--live);border-color:var(--live-dim);background:var(--live-dim);}
+.badge.amber{color:var(--accent);border-color:var(--accent-dim);background:var(--accent-dim);}
+.badge.gray{color:var(--muted);}
+.badge.red{color:var(--danger);border-color:#3A1C1C;background:#2A1414;}
+.badge.yellow{color:var(--warning);border-color:#3A331A;background:#262013;}
+
+/* events list */
+.event-row{
+  display:flex;align-items:center;gap:16px;padding:16px;border:1px solid var(--border);border-radius:10px;
+  background:var(--surface);margin-bottom:10px;cursor:pointer;transition:.12s;
+}
+.event-row:hover{border-color:var(--accent);}
+.event-date{
+  font-family:var(--mono);text-align:center;border-right:1px solid var(--border);padding-right:16px;min-width:64px;
+}
+.event-date .d{font-size:22px;font-weight:700;font-family:var(--display);}
+.event-date .m{font-size:11px;color:var(--muted);text-transform:uppercase;}
+.event-meta{flex:1;}
+.event-meta h3{font-family:var(--display);font-size:15px;margin-bottom:3px;}
+.event-meta span{font-size:12px;color:var(--muted);}
+
+/* kanban */
+.kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+@media (max-width:900px){.kanban{grid-template-columns:1fr;}}
+.kcol{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;min-height:200px;}
+.kcol-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.kcol-head h4{font-family:var(--display);font-size:13px;letter-spacing:0.05em;text-transform:uppercase;color:var(--muted);}
+.kcard{
+  background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:10px;
+  cursor:grab;font-size:13px;
+}
+.kcard:active{cursor:grabbing;}
+.kcard.drag{opacity:.4;}
+.kcard .ktitle{font-weight:600;margin-bottom:8px;}
+.kcard .kmeta{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted);}
+.kcard .kmeta .assignee{font-family:var(--mono);background:var(--surface3);padding:2px 7px;border-radius:6px;}
+.kcol.dragover{border-color:var(--accent);background:var(--accent-dim);}
+
+/* equipment */
+.eq-row{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;background:var(--surface);}
+.eq-icon{width:42px;height:42px;border-radius:8px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;color:var(--accent);flex-shrink:0;}
+.eq-info{flex:1;}
+.eq-info h4{font-size:14px;font-weight:600;}
+.eq-info span{font-size:11.5px;color:var(--muted);font-family:var(--mono);}
+.eq-stock{text-align:right;font-family:var(--mono);}
+.eq-stock .out{color:var(--accent);font-weight:700;font-size:16px;}
+.eq-stock .total{color:var(--muted);font-size:12px;}
+.progress-bar{width:100px;height:5px;background:var(--surface3);border-radius:99px;overflow:hidden;margin-top:6px;}
+.progress-fill{height:100%;background:var(--accent);}
+
+/* scanner */
+.scan-box{
+  border:1px dashed var(--border);border-radius:12px;padding:24px;text-align:center;background:var(--surface2);
+}
+#qr-reader{border-radius:10px;overflow:hidden;border:1px solid var(--border);max-width:380px;margin:0 auto;}
+.scan-log{margin-top:16px;}
+.scan-log-item{
+  display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border:1px solid var(--border);
+  border-radius:8px;margin-bottom:6px;font-size:13px;background:var(--surface);
+}
+.scan-log-item .l{font-family:var(--mono);font-size:11px;color:var(--muted);}
+
+/* attendees */
+.qr-tile{display:flex;align-items:center;gap:14px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);margin-bottom:8px;}
+.qr-canvas{background:#fff;padding:6px;border-radius:6px;flex-shrink:0;}
+.qr-tile .info{flex:1;}
+.qr-tile .info h4{font-size:14px;font-weight:600;}
+.qr-tile .info span{font-size:11.5px;color:var(--muted);}
+
+/* livestream */
+.live-frame-wrap{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9;}
+.live-frame-wrap iframe{width:100%;height:100%;border:0;}
+.overlay-chip{
+  display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:999px;
+  padding:6px 14px;font-size:12.5px;font-family:var(--mono);
+}
+
+/* analytics bars */
+.bar-row{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.bar-row .label{width:140px;font-size:12.5px;color:var(--muted);flex-shrink:0;}
+.bar-track{flex:1;height:10px;background:var(--surface2);border-radius:99px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),#ffb27a);}
+.bar-row .val{width:50px;text-align:right;font-family:var(--mono);font-size:12px;color:var(--text);}
+
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:50;backdrop-filter:blur(2px);}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;width:100%;max-width:420px;max-height:90vh;overflow:auto;}
+.modal h3{font-family:var(--display);font-size:17px;margin-bottom:16px;}
+.modal-actions{display:flex;gap:10px;margin-top:18px;justify-content:flex-end;}
+.hidden{display:none !important;}
+
+.plan-toggle{display:flex;gap:8px;}
+.plan-pill{
+  font-family:var(--mono);font-size:10.5px;border:1px solid var(--border);border-radius:999px;padding:5px 12px;color:var(--muted);
+}
+.plan-pill.pro{color:var(--accent);border-color:var(--accent-dim);background:var(--accent-dim);}
+.plan-pill.sme{color:var(--live);border-color:var(--live-dim);background:var(--live-dim);}
+
+.empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:13px;}
+.empty .big{font-family:var(--display);font-size:15px;color:var(--text);margin-bottom:6px;}
+
+.toast-wrap{position:fixed;bottom:20px;right:20px;z-index:100;display:flex;flex-direction:column;gap:8px;}
+.toast{
+  background:var(--surface3);border:1px solid var(--border);border-left:3px solid var(--live);border-radius:8px;
+  padding:12px 16px;font-size:13px;min-width:220px;animation:slidein .2s ease;box-shadow:0 8px 24px rgba(0,0,0,0.4);
+}
+@keyframes slidein{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+.mobile-toggle{display:none;}
+
+.theme-toggle{
+  display:flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--surface2);
+  color:var(--muted);border-radius:999px;padding:6px 12px;font-family:var(--mono);font-size:11px;
+  cursor:pointer;letter-spacing:0.06em;
+}
+.theme-toggle:hover{color:var(--text);border-color:var(--accent);}
+.login-theme-toggle{position:absolute;top:18px;right:18px;}
+
+@media (max-width:860px){
+  .sidebar{position:fixed;left:-240px;top:0;z-index:40;transition:.2s;box-shadow:0 0 40px rgba(0,0,0,0.6);}
+  .sidebar.open{left:0;}
+  .mobile-toggle{display:flex;}
+  .content{padding:20px 16px;}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* ============================================================
+   FIREBASE CONFIG
+   Replace the values below with your own Firebase project's
+   config (Project settings → General → Your apps → SDK config).
+   If apiKey is left as the placeholder, EventOS runs in fully
+   local/offline demo mode using localStorage only.
+   ============================================================ */
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+
+const CLOUD_ENABLED = !!(firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith('YOUR_'));
+let fbApp=null, fbAuth=null, fbDb=null;
+let CLOUD_READY = false;
+
+if(CLOUD_ENABLED){
+  fbApp = firebase.initializeApp(firebaseConfig);
+  fbAuth = firebase.auth();
+  fbDb = firebase.firestore();
+}
+
+/* ---- Firestore <-> DB sync ----
+   Collections: companies, users, events (each doc id == local id, with companyId field for tenant scoping)
+*/
+async function cloudPullAll(){
+  const [compSnap, userSnap, evSnap, whSnap] = await Promise.all([
+    fbDb.collection('companies').get(),
+    fbDb.collection('users').get(),
+    fbDb.collection('events').get(),
+    fbDb.collection('warehouses').get(),
+  ]);
+  if(compSnap.empty){
+    // first run on a fresh project: seed Firestore from local demo data
+    await cloudSeed();
+    return cloudPullAll();
+  }
+  return {
+    companies: compSnap.docs.map(d=>({id:d.id, ...d.data()})),
+    users: userSnap.docs.map(d=>({id:d.id, ...d.data()})),
+    events: evSnap.docs.map(d=>({id:d.id, ...d.data()})),
+    warehouses: whSnap.docs.map(d=>({id:d.id, ...d.data()})),
+  };
+}
+async function cloudSeed(){
+  const seed = seedData();
+  const batch = fbDb.batch();
+  seed.companies.forEach(c=> batch.set(fbDb.collection('companies').doc(c.id), c));
+  seed.users.forEach(u=> batch.set(fbDb.collection('users').doc(u.id), u));
+  seed.events.forEach(e=> batch.set(fbDb.collection('events').doc(e.id), e));
+  seed.warehouses.forEach(w=> batch.set(fbDb.collection('warehouses').doc(w.id), w));
+  await batch.commit();
+}
+let saveQueued = false;
+async function cloudPushAll(){
+  if(!CLOUD_READY) return;
+  const batch = fbDb.batch();
+  DB.companies.forEach(c=> batch.set(fbDb.collection('companies').doc(c.id), c));
+  DB.users.forEach(u=> batch.set(fbDb.collection('users').doc(u.id), u));
+  DB.events.forEach(e=> batch.set(fbDb.collection('events').doc(e.id), e));
+  (DB.warehouses||[]).forEach(w=> batch.set(fbDb.collection('warehouses').doc(w.id), w));
+  await batch.commit().catch(err=> console.error('Cloud sync failed', err));
+}
+
+
+
+function seedData(){
+  return {
+    companies:[
+      {id:'c1', name:'Pulse Events Co.', plan:'pro', region:'Malaysia · KL', status:'active', mrr:899},
+      {id:'c2', name:'Lumina Weddings', plan:'sme', region:'Singapore', status:'active', mrr:149},
+      {id:'c3', name:'Apex Conferences', plan:'pro', region:'Malaysia · Penang', status:'trial', mrr:0},
+      {id:'c4', name:'Selera Catering & Events', plan:'sme', region:'Malaysia · JB', status:'active', mrr:149},
+    ],
+    users:[
+      {id:'u1', name:'Sarah Lim', role:'superadmin', companyId:null, email:'admin@eventos.demo'},
+      {id:'u2', name:'Marcus Tan', role:'manager', companyId:'c1', email:'manager.pulse@eventos.demo'},
+      {id:'u3', name:'Aisyah Rahman', role:'freelancer', companyId:'c1', email:'aisyah@eventos.demo'},
+      {id:'u5', name:'Daniel Wong', role:'freelancer', companyId:'c1', email:'daniel@eventos.demo'},
+      {id:'u4', name:'Wei Jian Lee', role:'manager', companyId:'c2', email:'manager.lumina@eventos.demo'},
+    ],
+    warehouses:[
+      {id:'w1', companyId:'c1', name:'KL Main Warehouse', location:'Kepong, Kuala Lumpur', items:[
+        {id:'wi1', name:'LED Wall Panel 500x500', sku:'LED-500', total:48, category:'AV', externalRentals:[
+          {id:'er1', client:'Sunrise Productions Sdn Bhd', contact:'012-345 6789', qty:12, start:'2026-07-25', end:'2026-07-27', rate:80, status:'confirmed', returned:false}
+        ]},
+        {id:'wi2', name:'Line Array Speaker', sku:'SPK-LA01', total:8, category:'Audio', externalRentals:[]},
+        {id:'wi3', name:'Wireless Mic Set', sku:'MIC-WL04', total:12, category:'Audio', externalRentals:[]},
+        {id:'wi4', name:'Truss Segment 3m', sku:'TRS-3M', total:30, category:'Rigging', externalRentals:[]},
+        {id:'wi5', name:'Moving Head Light', sku:'LGT-MH12', total:24, category:'Lighting', externalRentals:[
+          {id:'er2', client:'Crescent Weddings & Events', contact:'016-789 1234', qty:8, start:'2026-07-18', end:'2026-07-19', rate:60, status:'confirmed', returned:false}
+        ]},
+        {id:'wi6', name:'Folding Chair (Black)', sku:'FRN-CHR01', total:500, category:'Furniture', externalRentals:[]},
+        {id:'wi7', name:'Stage Deck 2x1m', sku:'STG-DK01', total:40, category:'Staging', externalRentals:[]},
+        {id:'wi8', name:'Round Table 10-seater', sku:'FRN-TBL10', total:60, category:'Furniture', externalRentals:[]},
+        {id:'wi9', name:'Uplighting LED Par', sku:'LGT-PAR01', total:40, category:'Lighting', externalRentals:[]},
+      ]},
+      {id:'w2', companyId:'c1', name:'Penang Satellite Store', location:'Bayan Lepas, Penang', items:[
+        {id:'wi10', name:'Moving Head Light', sku:'LGT-MH12-PG', total:10, category:'Lighting', externalRentals:[]},
+        {id:'wi11', name:'Portable PA Speaker', sku:'SPK-PORT01-PG', total:6, category:'Audio', externalRentals:[]},
+      ]},
+    ],
+    events:[
+      {
+        id:'e1', companyId:'c1', name:'TechSummit Asia 2026', venue:'KLCC Convention Centre, Hall 3',
+        date:'2026-07-18', endDate:'2026-07-19', status:'live',
+        livestreamUrl:'https://www.youtube.com/embed/dQw4w9WgXcQ',
+        overlay:{title:'TechSummit Asia 2026', sub:'Main Stage · Hall 3', sponsor:'Presented by Maybank'},
+        tasks:[
+          {id:'t1', title:'Confirm AV rigging plan with vendor', status:'done', assignee:'Aisyah Rahman', due:'2026-07-14'},
+          {id:'t2', title:'Brief registration desk freelancers', status:'done', assignee:'Daniel Wong', due:'2026-07-16'},
+          {id:'t3', title:'Set up livestream encoder + test feed', status:'doing', assignee:'Daniel Wong', due:'2026-07-17'},
+          {id:'t4', title:'Stage backdrop installation', status:'doing', assignee:'Aisyah Rahman', due:'2026-07-17'},
+          {id:'t5', title:'Print attendee badges (450 pax)', status:'todo', assignee:'Marcus Tan', due:'2026-07-17'},
+          {id:'t6', title:'Coordinate F&B delivery timing', status:'todo', assignee:'Marcus Tan', due:'2026-07-18'},
+          {id:'t7', title:'Post-event equipment teardown checklist', status:'todo', assignee:'Daniel Wong', due:'2026-07-19'},
+        ],
+        equipment:[
+          {id:'eq1', name:'LED Wall Panel 500x500', sku:'LED-500', total:48, out:32, category:'AV', warehouseId:'w1', warehouseItemId:'wi1', ownership:'owned', usageCount:38, maintenance:'ok'},
+          {id:'eq2', name:'Line Array Speaker', sku:'SPK-LA01', total:8, out:6, category:'Audio', warehouseId:'w1', warehouseItemId:'wi2', ownership:'owned', usageCount:52, maintenance:'due'},
+          {id:'eq3', name:'Wireless Mic Set', sku:'MIC-WL04', total:12, out:9, category:'Audio', warehouseId:'w1', warehouseItemId:'wi3', ownership:'owned', usageCount:21, maintenance:'ok'},
+          {id:'eq4', name:'Truss Segment 3m', sku:'TRS-3M', total:30, out:18, category:'Rigging', warehouseId:'w1', warehouseItemId:'wi4', ownership:'owned', usageCount:60, maintenance:'ok'},
+          {id:'eq5', name:'Moving Head Light', sku:'LGT-MH12', total:24, out:24, category:'Lighting', warehouseId:'w1', warehouseItemId:'wi5', ownership:'rented', rentalVendor:'Stagecraft Rentals KL', rentalReturnDate:'2026-07-20', maintenance:'ok'},
+          {id:'eq6', name:'Folding Chair (Black)', sku:'FRN-CHR01', total:500, out:450, category:'Furniture', warehouseId:'w1', warehouseItemId:'wi6', ownership:'owned', usageCount:110, maintenance:'ok'},
+          {id:'eq7', name:'Stage Deck 2x1m', sku:'STG-DK01', total:40, out:36, category:'Staging', warehouseId:'w1', warehouseItemId:'wi7', ownership:'rented', rentalVendor:'Stagecraft Rentals KL', rentalReturnDate:'2026-07-20', maintenance:'ok'},
+        ],
+        scanLogs:[
+          {id:'sl1', equipment:'LED Wall Panel 500x500', action:'out', qty:32, by:'Aisyah Rahman', time:'2026-07-16 09:14'},
+          {id:'sl2', equipment:'Moving Head Light', action:'out', qty:24, by:'Daniel Wong', time:'2026-07-16 10:02'},
+          {id:'sl3', equipment:'Folding Chair (Black)', action:'out', qty:450, by:'Daniel Wong', time:'2026-07-16 11:30'},
+        ],
+        registrationFields:[
+          {id:'f_name', label:'Full Name', type:'text', required:true, builtin:true},
+          {id:'f_email', label:'Email', type:'text', required:true, builtin:true},
+          {id:'f_ticket', label:'Ticket Type', type:'select', options:['General','VIP','Speaker'], required:true, builtin:true},
+          {id:'f_gender', label:'Gender', type:'select', options:['Male','Female','Prefer not to say'], required:false},
+          {id:'f_age', label:'Age Group', type:'select', options:['Under 18','18-24','25-34','35-44','45-54','55+'], required:false},
+          {id:'f_company', label:'Company / Organisation', type:'text', required:false},
+          {id:'f_jobrole', label:'Job Role', type:'select', options:['Executive/C-level','Manager','Engineer/Technical','Student','Other'], required:false},
+          {id:'f_city', label:'City', type:'select', options:['Kuala Lumpur','Selangor','Penang','Johor','Singapore','Other'], required:false},
+        ],
+        attendees:[
+          {id:'a1', name:'Tan Wei Ming', email:'weiming.tan@example.com', ticket:'VIP', checkedIn:true, checkInTime:'08:42', checkedOut:false,
+            responses:{f_name:'Tan Wei Ming', f_email:'weiming.tan@example.com', f_ticket:'VIP', f_gender:'Male', f_age:'35-44', f_company:'Maybank Group', f_jobrole:'Manager', f_city:'Kuala Lumpur'}},
+          {id:'a2', name:'Nur Aina Hassan', email:'aina.hassan@example.com', ticket:'General', checkedIn:true, checkInTime:'08:51', checkedOut:false,
+            responses:{f_name:'Nur Aina Hassan', f_email:'aina.hassan@example.com', f_ticket:'General', f_gender:'Female', f_age:'25-34', f_company:'Petronas', f_jobrole:'Engineer/Technical', f_city:'Kuala Lumpur'}},
+          {id:'a3', name:'Joshua Lim', email:'joshua.lim@example.com', ticket:'General', checkedIn:true, checkInTime:'09:05', checkedOut:true,
+            responses:{f_name:'Joshua Lim', f_email:'joshua.lim@example.com', f_ticket:'General', f_gender:'Male', f_age:'25-34', f_company:'Grab Malaysia', f_jobrole:'Engineer/Technical', f_city:'Selangor'}},
+          {id:'a4', name:'Priya Devi', email:'priya.devi@example.com', ticket:'Speaker', checkedIn:false, checkInTime:null, checkedOut:false,
+            responses:{f_name:'Priya Devi', f_email:'priya.devi@example.com', f_ticket:'Speaker', f_gender:'Female', f_age:'45-54', f_company:'Universiti Malaya', f_jobrole:'Executive/C-level', f_city:'Kuala Lumpur'}},
+          {id:'a5', name:'Chen Zi Hao', email:'zihao.chen@example.com', ticket:'General', checkedIn:false, checkInTime:null, checkedOut:false,
+            responses:{f_name:'Chen Zi Hao', f_email:'zihao.chen@example.com', f_ticket:'General', f_gender:'Male', f_age:'18-24', f_company:'Universiti Malaya', f_jobrole:'Student', f_city:'Selangor'}},
+          {id:'a6', name:'Farah Diyana', email:'farah.diyana@example.com', ticket:'VIP', checkedIn:true, checkInTime:'09:12', checkedOut:false,
+            responses:{f_name:'Farah Diyana', f_email:'farah.diyana@example.com', f_ticket:'VIP', f_gender:'Female', f_age:'35-44', f_company:'CIMB Bank', f_jobrole:'Manager', f_city:'Penang'}},
+        ],
+        analytics:{registered:450, checkedIn:312, noShow:138, peakHour:'9:00–10:00 AM', avgDwell:'4h 12m'},
+        crew:[
+          {id:'cr1', userId:'u3', name:'Aisyah Rahman', roleOnSite:'Site Supervisor', dayRate:280, daysWorked:2, hoursLogged:0, clockedIn:null, paymentStatus:'pending'},
+          {id:'cr2', userId:'u5', name:'Daniel Wong', roleOnSite:'AV Technician', dayRate:250, daysWorked:2, hoursLogged:0, clockedIn:null, paymentStatus:'pending'},
+          {id:'cr3', userId:null, name:'Hafiz Rosli', roleOnSite:'Usher', dayRate:120, daysWorked:1, hoursLogged:0, clockedIn:null, paymentStatus:'paid'},
+          {id:'cr4', userId:null, name:'Mei Ling Tan', roleOnSite:'Usher', dayRate:120, daysWorked:1, hoursLogged:0, clockedIn:null, paymentStatus:'pending'},
+        ],
+        vehicles:[
+          {id:'v1', type:'5-ton lorry', plate:'WXY 1234', driver:'Encik Samad', route:'KL Main Warehouse → KLCC Hall 3', time:'2026-07-16 07:00', status:'completed'},
+          {id:'v2', type:'Van', plate:'VBA 9981', driver:'Hafiz Rosli', route:'Penang Satellite Store → KLCC Hall 3', time:'2026-07-17 06:00', status:'scheduled'},
+        ],
+        postMortem:''
+      },
+      {
+        id:'e2', companyId:'c1', name:'Maybank Gala Dinner', venue:'Sunway Resort Grand Ballroom',
+        date:'2026-08-22', endDate:'2026-08-22', status:'upcoming',
+        livestreamUrl:'', overlay:{title:'Maybank Gala Dinner', sub:'Sunway Resort', sponsor:''},
+        tasks:[
+          {id:'t8', title:'Finalize seating chart with client', status:'doing', assignee:'Marcus Tan', due:'2026-08-10'},
+          {id:'t9', title:'Confirm stage lighting design', status:'todo', assignee:'Aisyah Rahman', due:'2026-08-12'},
+          {id:'t10', title:'Book additional freelancers (x6)', status:'todo', assignee:'Marcus Tan', due:'2026-08-15'},
+        ],
+        equipment:[
+          {id:'eq8', name:'Round Table 10-seater', sku:'FRN-TBL10', total:60, out:0, category:'Furniture', warehouseId:'w1', warehouseItemId:'wi8'},
+          {id:'eq9', name:'Uplighting LED Par', sku:'LGT-PAR01', total:40, out:0, category:'Lighting', warehouseId:'w1', warehouseItemId:'wi9'},
+        ],
+        scanLogs:[],
+        registrationFields:[
+          {id:'f_name', label:'Full Name', type:'text', required:true, builtin:true},
+          {id:'f_email', label:'Email', type:'text', required:true, builtin:true},
+          {id:'f_ticket', label:'Ticket Type', type:'select', options:['General','VIP'], required:true, builtin:true},
+          {id:'f_company', label:'Company', type:'text', required:false},
+          {id:'f_dietary', label:'Dietary Requirement', type:'select', options:['No restriction','Halal','Vegetarian','Vegan','Other'], required:false},
+        ],
+        attendees:[
+          {id:'a7', name:'Dato Razak Idris', email:'razak.idris@example.com', ticket:'VIP', checkedIn:false, checkInTime:null, checkedOut:false, responses:{f_name:'Dato Razak Idris', f_email:'razak.idris@example.com', f_ticket:'VIP', f_company:'Maybank Berhad', f_dietary:'Halal'}},
+          {id:'a8', name:'Lim Su Mei', email:'sumei.lim@example.com', ticket:'General', checkedIn:false, checkInTime:null, checkedOut:false, responses:{f_name:'Lim Su Mei', f_email:'sumei.lim@example.com', f_ticket:'General', f_company:'Maybank Berhad', f_dietary:'No restriction'}},
+        ],
+        analytics:{registered:280, checkedIn:0, noShow:0, peakHour:'-', avgDwell:'-'},
+        crew:[
+          {id:'cr6', userId:null, name:'Hafiz Rosli', roleOnSite:'Logistics', dayRate:120, daysWorked:0, hoursLogged:0, clockedIn:null, paymentStatus:'pending'},
+        ],
+        vehicles:[],
+        postMortem:''
+      },
+      {
+        id:'e4', companyId:'c1', name:'Bukit Bintang Brand Launch', venue:'Pavilion KL, Tun Razak Hall',
+        date:'2026-07-18', endDate:'2026-07-18', status:'upcoming',
+        livestreamUrl:'', overlay:{title:'Bukit Bintang Brand Launch', sub:'Pavilion KL', sponsor:''},
+        tasks:[
+          {id:'t14', title:'Confirm lighting plot with client', status:'todo', assignee:'Aisyah Rahman', due:'2026-07-15'},
+          {id:'t15', title:'Reserve moving head lights from warehouse', status:'doing', assignee:'Marcus Tan', due:'2026-07-16'},
+        ],
+        equipment:[
+          {id:'eq12', name:'Moving Head Light', sku:'LGT-MH12', total:10, out:0, category:'Lighting', warehouseId:'w1', warehouseItemId:'wi5'},
+        ],
+        scanLogs:[],
+        attendees:[],
+        registrationFields:[
+          {id:'f_name', label:'Full Name', type:'text', required:true, builtin:true},
+          {id:'f_email', label:'Email', type:'text', required:true, builtin:true},
+          {id:'f_ticket', label:'Ticket Type', type:'select', options:['General'], required:true, builtin:true},
+        ],
+        analytics:{registered:0, checkedIn:0, noShow:0, peakHour:'-', avgDwell:'-'},
+        crew:[
+          {id:'cr5', userId:'u3', name:'Aisyah Rahman', roleOnSite:'Lighting Lead', dayRate:280, daysWorked:1, hoursLogged:0, clockedIn:null, paymentStatus:'pending'},
+        ],
+        vehicles:[],
+        postMortem:''
+      },
+      {
+        id:'e3', companyId:'c2', name:'Tan & Lee Wedding', venue:'Marina Bay Sands, Sapphire Room',
+        date:'2026-08-02', endDate:'2026-08-02', status:'upcoming',
+        livestreamUrl:'https://www.youtube.com/embed/dQw4w9WgXcQ', overlay:{title:'Tan & Lee Wedding', sub:'Live from Marina Bay Sands', sponsor:''},
+        tasks:[
+          {id:'t11', title:'Confirm florist delivery time', status:'done', assignee:'Wei Jian Lee', due:'2026-07-28'},
+          {id:'t12', title:'Print guest seating cards', status:'doing', assignee:'Wei Jian Lee', due:'2026-07-30'},
+          {id:'t13', title:'Test livestream link for overseas family', status:'todo', assignee:'Wei Jian Lee', due:'2026-08-01'},
+        ],
+        equipment:[
+          {id:'eq10', name:'Photobooth Backdrop Set', sku:'PB-SET01', total:1, out:0, category:'Decor'},
+          {id:'eq11', name:'Portable PA Speaker', sku:'SPK-PORT01', total:2, out:0, category:'Audio'},
+        ],
+        scanLogs:[],
+        registrationFields:[
+          {id:'f_name', label:'Full Name', type:'text', required:true, builtin:true},
+          {id:'f_email', label:'Email', type:'text', required:true, builtin:true},
+          {id:'f_ticket', label:'Guest Type', type:'select', options:['Guest','Family'], required:true, builtin:true},
+        ],
+        attendees:[
+          {id:'a9', name:'Grace Tan', email:'grace.tan@example.com', ticket:'Guest', checkedIn:false, checkInTime:null, checkedOut:false, responses:{f_name:'Grace Tan', f_email:'grace.tan@example.com', f_ticket:'Guest'}},
+          {id:'a10', name:'Kevin Lee', email:'kevin.lee@example.com', ticket:'Guest', checkedIn:false, checkInTime:null, checkedOut:false, responses:{f_name:'Kevin Lee', f_email:'kevin.lee@example.com', f_ticket:'Guest'}},
+          {id:'a11', name:'Mrs. Lee (Mother)', email:'mrslee@example.com', ticket:'Family', checkedIn:false, checkInTime:null, checkedOut:false, responses:{f_name:'Mrs. Lee (Mother)', f_email:'mrslee@example.com', f_ticket:'Family'}},
+        ],
+        analytics:{registered:120, checkedIn:0, noShow:0, peakHour:'-', avgDwell:'-'},
+        crew:[],
+        vehicles:[],
+        postMortem:''
+      }
+    ]
+  };
+}
+
+function loadDB(){
+  let raw = localStorage.getItem(STORE_KEY);
+  if(!raw){
+    const seeded = seedData();
+    localStorage.setItem(STORE_KEY, JSON.stringify(seeded));
+    return seeded;
+  }
+  try{ return JSON.parse(raw); }catch(e){ const seeded = seedData(); localStorage.setItem(STORE_KEY, JSON.stringify(seeded)); return seeded; }
+}
+function saveDB(){
+  localStorage.setItem(STORE_KEY, JSON.stringify(DB));
+  if(CLOUD_READY){
+    if(saveQueued) return;
+    saveQueued = true;
+    setTimeout(()=>{ saveQueued=false; cloudPushAll(); }, 400);
+  }
+}
+
+let DB = loadDB();
+
+const THEME_KEY = 'EVENTOS_THEME';
+function getTheme(){ return localStorage.getItem(THEME_KEY) || 'dark'; }
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme', getTheme());
+}
+function toggleTheme(){
+  const next = getTheme()==='dark' ? 'light' : 'dark';
+  localStorage.setItem(THEME_KEY, next);
+  applyTheme();
+  render();
+}
+applyTheme();
+
+let SESSION = {
+  role:null,       // 'superadmin' | 'manager' | 'freelancer'
+  user:null,
+  companyId:null,
+  activeEventId:null,
+  page:null,
+};
+
+function toast(msg){
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className='toast';
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(),300); }, 2600);
+}
+
+function fmtDate(d){
+  const dt = new Date(d+'T00:00:00');
+  return { day: dt.getDate(), mon: dt.toLocaleString('en',{month:'short'}).toUpperCase() };
+}
+function initials(name){
+  return name.split(' ').map(p=>p[0]).slice(0,2).join('').toUpperCase();
+}
+function planLabel(plan){ return plan==='pro' ? 'PRO' : 'SME'; }
+function companyById(id){ return DB.companies.find(c=>c.id===id); }
+function eventsForCompany(cid){ return DB.events.filter(e=>e.companyId===cid); }
+function getActiveEvent(){ return DB.events.find(e=>e.id===SESSION.activeEventId); }
+
+/* ================= ROUTER / RENDER ================= */
+function render(){
+  const app = document.getElementById('app');
+
+  // Public self-registration portal (no login required)
+  const params = new URLSearchParams(location.search);
+  if(params.has('register')){
+    const eventId = params.get('register');
+    const ev = DB.events.find(e=>e.id===eventId);
+    app.className='';
+    if(!ev){
+      app.innerHTML = `<div class="login-wrap"><div class="empty"><div class="big">Registration link not found</div>This event may no longer be accepting registrations.</div></div>`;
+      return;
+    }
+    app.innerHTML = renderPublicRegistration(ev);
+    bindPublicRegistration(ev);
+    return;
+  }
+
+  if(!SESSION.role){
+    app.className='';
+    app.innerHTML = renderLogin();
+    bindLogin();
+    return;
+  }
+  app.className='shell';
+  app.innerHTML = renderShell();
+  bindShell();
+}
+
+/* ================= LOGIN ================= */
+function renderLogin(){
+  return `
+  <div class="login-wrap">
+    <button class="theme-toggle login-theme-toggle" id="themeToggleLogin">${getTheme()==='dark' ? '☼ LIGHT MODE' : '☾ DARK MODE'}</button>
+    <div class="login-card">
+      <div class="login-hero">
+        <div>
+          <h1>Event<span>OS</span></h1>
+          <p>One console for run-of-show, warehouse logistics, guest check-in, livestream and post-event reporting — built for event production houses across Malaysia &amp; Singapore.</p>
+          <div class="hero-tags">
+            <span class="hero-tag">RUN SHEET</span>
+            <span class="hero-tag">SCAN IN / OUT</span>
+            <span class="hero-tag">QR CHECK-IN</span>
+            <span class="hero-tag">LIVE OVERLAY</span>
+            <span class="hero-tag">POST-EVENT REPORT</span>
+          </div>
+        </div>
+        <div class="cue-mark"><span class="cue-dot" style="background:${CLOUD_ENABLED?'var(--live)':'var(--warning)'};box-shadow:0 0 0 3px ${CLOUD_ENABLED?'var(--live-dim)':'rgba(255,209,102,0.15)'};"></span> ${CLOUD_ENABLED ? (CLOUD_READY ? 'CLOUD SYNCED — FIREBASE PROJECT CONNECTED' : 'CONNECTING TO FIREBASE…') : 'LOCAL DEMO MODE — NO FIREBASE PROJECT CONNECTED'}</div>
+      </div>
+      <div class="login-form">
+        <h2>Sign in to console</h2>
+        <div class="sub">Select your role to load the matching dashboard.</div>
+        <div class="role-grid">
+          <div class="role-opt" data-role="superadmin">
+            <div class="ch">01</div>
+            <div class="role-info"><b>Super Admin</b><span>Platform owner — manage subscriber companies &amp; billing</span></div>
+          </div>
+          <div class="role-opt" data-role="manager">
+            <div class="ch">02</div>
+            <div class="role-info"><b>Event Manager</b><span>Run events, kanban, inventory, registration, analytics</span></div>
+          </div>
+          <div class="role-opt" data-role="freelancer">
+            <div class="ch">03</div>
+            <div class="role-info"><b>Event Freelancer</b><span>Mobile crew view — tasks, scan station, check-in desk</span></div>
+          </div>
+        </div>
+
+        <div id="loginFields"></div>
+
+        <button class="btn btn-primary btn-block" id="enterBtn" style="margin-top:6px;">Enter console →</button>
+        <div style="font-size:11px;color:var(--muted2);font-family:var(--mono);margin-top:14px;text-align:center;">DEMO DATA · LOCALLY STORED · NO REAL ACCOUNTS</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function bindLogin(){
+  document.getElementById('themeToggleLogin').addEventListener('click', toggleTheme);
+  let chosenRole=null, chosenCompany=null, chosenUser=null;
+  const opts = document.querySelectorAll('.role-opt');
+  const fields = document.getElementById('loginFields');
+  const enterBtn = document.getElementById('enterBtn');
+  enterBtn.disabled = true;
+
+  function renderFields(){
+    if(chosenRole==='superadmin'){
+      chosenUser = DB.users.find(u=>u.role==='superadmin');
+      chosenCompany = null;
+      fields.innerHTML = `
+        <div class="field">
+          <label>Signing in as</label>
+          <input value="${chosenUser.name} — Platform Admin" disabled>
+        </div>
+        ${CLOUD_ENABLED ? `<div class="field"><label>Email</label><input id="authEmail" value="${chosenUser.email}" disabled>
+          </div><div class="field"><label>Password</label><input id="authPass" type="password" placeholder="••••••••"></div>` : ''}`;
+      enterBtn.disabled=false;
+      return;
+    }
+    if(chosenRole==='manager'){
+      const managers = DB.users.filter(u=>u.role==='manager');
+      fields.innerHTML = `
+        <div class="field">
+          <label>Company account</label>
+          <select id="companySel">
+            ${managers.map(m=>{const c=companyById(m.companyId); return `<option value="${m.id}">${c.name} (${planLabel(c.plan)}) — ${m.name}</option>`}).join('')}
+          </select>
+        </div>
+        ${CLOUD_ENABLED ? `<div class="field"><label>Password</label><input id="authPass" type="password" placeholder="••••••••"></div>` : ''}`;
+      const sel = document.getElementById('companySel');
+      const update = ()=>{
+        chosenUser = managers.find(m=>m.id===sel.value);
+        chosenCompany = chosenUser.companyId;
+        enterBtn.disabled=false;
+      };
+      sel.addEventListener('change', update);
+      update();
+      return;
+    }
+    if(chosenRole==='freelancer'){
+      const fl = DB.users.filter(u=>u.role==='freelancer');
+      fields.innerHTML = `
+        <div class="field">
+          <label>Crew member</label>
+          <select id="flSel">
+            ${fl.map(f=>{const c=companyById(f.companyId); return `<option value="${f.id}">${f.name} — ${c.name}</option>`}).join('')}
+          </select>
+        </div>
+        ${CLOUD_ENABLED ? `<div class="field"><label>Password</label><input id="authPass" type="password" placeholder="••••••••"></div>` : ''}`;
+      const sel = document.getElementById('flSel');
+      const update = ()=>{
+        chosenUser = fl.find(f=>f.id===sel.value);
+        chosenCompany = chosenUser.companyId;
+        enterBtn.disabled=false;
+      };
+      sel.addEventListener('change', update);
+      update();
+      return;
+    }
+  }
+
+  opts.forEach(o=>{
+    o.addEventListener('click', ()=>{
+      opts.forEach(x=>x.classList.remove('active'));
+      o.classList.add('active');
+      chosenRole = o.dataset.role;
+      renderFields();
+    });
+  });
+
+  enterBtn.addEventListener('click', async ()=>{
+    if(!chosenRole) return;
+    if(CLOUD_ENABLED){
+      const pass = document.getElementById('authPass').value;
+      if(!pass){ toast('Enter the password for this account'); return; }
+      enterBtn.disabled = true;
+      enterBtn.textContent = 'Signing in…';
+      try{
+        await fbAuth.signInWithEmailAndPassword(chosenUser.email, pass);
+      }catch(err){
+        toast('Sign-in failed: '+err.message);
+        enterBtn.disabled=false;
+        enterBtn.textContent='Enter console →';
+        return;
+      }
+      enterBtn.textContent='Enter console →';
+    }
+    SESSION.role = chosenRole;
+    SESSION.user = chosenUser;
+    SESSION.companyId = chosenCompany;
+    if(chosenRole==='superadmin'){ SESSION.page='overview'; }
+    if(chosenRole==='manager'){
+      SESSION.page='events';
+      const ev = eventsForCompany(chosenCompany)[0];
+      SESSION.activeEventId = ev ? ev.id : null;
+    }
+    if(chosenRole==='freelancer'){
+      SESSION.page='mytasks';
+      const ev = eventsForCompany(chosenCompany).find(e=>e.status==='live') || eventsForCompany(chosenCompany)[0];
+      SESSION.activeEventId = ev ? ev.id : null;
+    }
+    render();
+  });
+}
+
+/* ================= PUBLIC SELF-REGISTRATION PORTAL ================= */
+function renderPublicRegistration(ev){
+  const fields = ev.registrationFields || [];
+  return `
+  <div class="login-wrap">
+    <button class="theme-toggle login-theme-toggle" id="themeToggleLogin">${getTheme()==='dark' ? '☼ LIGHT MODE' : '☾ DARK MODE'}</button>
+    <div class="login-card" style="grid-template-columns:1fr;max-width:560px;">
+      <div class="login-form" id="regFormWrap">
+        <div class="brand" style="border:none;padding:0 0 18px;">
+          <div class="brand-mark">E</div>
+          <div class="brand-text"><b>${ev.name}</b><span>${ev.venue} · ${ev.date}</span></div>
+        </div>
+        <h2>Event Registration</h2>
+        <div class="sub">Please fill in the details below to register for this event.</div>
+        <div id="regFields">
+          ${fields.map(f=> renderRegField(f)).join('')}
+        </div>
+        <button class="btn btn-primary btn-block" id="submitRegBtn" style="margin-top:6px;">Register →</button>
+        <div style="font-size:11px;color:var(--muted2);font-family:var(--mono);margin-top:14px;text-align:center;">POWERED BY EVENTOS</div>
+      </div>
+    </div>
+  </div>`;
+}
+function renderRegField(f){
+  const req = f.required ? 'required' : '';
+  if(f.type==='select'){
+    return `<div class="field"><label>${f.label}${f.required?' *':''}</label>
+      <select id="rf_${f.id}" ${req}>
+        <option value="">-- Select --</option>
+        ${(f.options||[]).map(o=>`<option value="${o}">${o}</option>`).join('')}
+      </select></div>`;
+  }
+  if(f.type==='date'){
+    return `<div class="field"><label>${f.label}${f.required?' *':''}</label><input id="rf_${f.id}" type="date" ${req}></div>`;
+  }
+  if(f.type==='number'){
+    return `<div class="field"><label>${f.label}${f.required?' *':''}</label><input id="rf_${f.id}" type="number" ${req}></div>`;
+  }
+  return `<div class="field"><label>${f.label}${f.required?' *':''}</label><input id="rf_${f.id}" type="${f.id==='f_email'?'email':'text'}" ${req}></div>`;
+}
+function bindPublicRegistration(ev){
+  const themeBtn = document.getElementById('themeToggleLogin');
+  if(themeBtn) themeBtn.addEventListener('click', toggleTheme);
+
+  const submitBtn = document.getElementById('submitRegBtn');
+  submitBtn.addEventListener('click', ()=>{
+    const fields = ev.registrationFields || [];
+    const responses = {};
+    for(const f of fields){
+      const el = document.getElementById('rf_'+f.id);
+      const val = el.value.trim();
+      if(f.required && !val){ toast(`Please fill in "${f.label}"`); el.focus(); return; }
+      responses[f.id] = val;
+    }
+    const id = 'a'+Date.now();
+    const newAttendee = {
+      id,
+      name: responses['f_name'] || 'Guest',
+      email: responses['f_email'] || '-',
+      ticket: responses['f_ticket'] || (fields.find(f=>f.id==='f_ticket')?.options?.[0] || 'General'),
+      checkedIn:false, checkInTime:null, checkedOut:false,
+      responses
+    };
+    ev.attendees.push(newAttendee);
+    ev.analytics.registered = ev.attendees.length;
+    saveDB();
+    renderRegSuccess(ev, newAttendee);
+  });
+}
+function renderRegSuccess(ev, attendee){
+  const app = document.getElementById('app');
+  app.innerHTML = `
+  <div class="login-wrap">
+    <div class="login-card" style="grid-template-columns:1fr;max-width:480px;">
+      <div class="login-form" style="align-items:center;text-align:center;">
+        <div class="brand" style="border:none;padding:0 0 10px;justify-content:center;">
+          <div class="brand-mark">✓</div>
+        </div>
+        <h2>You're registered!</h2>
+        <div class="sub" style="margin-bottom:18px;">Show this QR code at the event entrance for check-in.</div>
+        <div style="display:flex;justify-content:center;margin-bottom:14px;"><div class="qr-canvas" id="qrSuccess"></div></div>
+        <div style="font-family:var(--mono);font-size:12px;color:var(--muted);">${attendee.name} · ${attendee.ticket}</div>
+        <div style="font-family:var(--mono);font-size:11px;color:var(--muted2);margin-top:4px;">EVT-${ev.id}-${attendee.id}</div>
+      </div>
+    </div>
+  </div>`;
+  setTimeout(()=>{
+    const target = document.getElementById('qrSuccess');
+    if(target && window.QRCode){
+      new QRCode(target, {text:`EVT-${ev.id}-${attendee.id}`, width:180, height:180, colorDark:'#0B0D10', colorLight:'#ffffff'});
+    }
+  },10);
+}
+function warehousesForCompany(cid){ return (DB.warehouses||[]).filter(w=>w.companyId===cid); }
+function warehouseById(id){ return (DB.warehouses||[]).find(w=>w.id===id); }
+
+// Returns date range overlap check
+function rangesOverlap(s1,e1,s2,e2){
+  return new Date(s1) <= new Date(e2) && new Date(s2) <= new Date(e1);
+}
+
+// For a given warehouse item, find all event-equipment lines referencing it
+// and compute, for each event, total reserved qty + whether it conflicts
+// with overlapping events exceeding the warehouse stock total.
+function warehouseItemBookings(warehouseItemId, companyId){
+  const bookings = [];
+  DB.events.filter(e=>e.companyId===companyId).forEach(ev=>{
+    ev.equipment.filter(eq=>eq.warehouseItemId===warehouseItemId).forEach(eq=>{
+      bookings.push({source:'internal', eventId:ev.id, eventName:ev.name, start:ev.date, end:ev.endDate||ev.date, qty:eq.total, status:ev.status});
+    });
+  });
+  // External rentals (company's own equipment lent out to other companies)
+  const wh = (DB.warehouses||[]).find(w=>w.companyId===companyId && w.items.some(i=>i.id===warehouseItemId));
+  if(wh){
+    const item = wh.items.find(i=>i.id===warehouseItemId);
+    (item.externalRentals||[]).filter(r=>!r.returned).forEach(r=>{
+      bookings.push({source:'external', eventId:null, eventName:`Rented out: ${r.client}`, start:r.start, end:r.end, qty:r.qty, status:'external-rental', rentalId:r.id});
+    });
+  }
+  return bookings;
+}
+// Compute conflicts: for each booking, sum qty of all bookings whose date ranges overlap it
+function computeConflicts(warehouseItem, companyId){
+  const bookings = warehouseItemBookings(warehouseItem.id, companyId);
+  return bookings.map(b=>{
+    const overlapping = bookings.filter(o=> rangesOverlap(b.start,b.end,o.start,o.end));
+    const totalNeeded = overlapping.reduce((s,o)=>s+o.qty,0);
+    return {...b, totalNeeded, overlapping, conflict: totalNeeded > warehouseItem.total};
+  });
+}
+
+// Detect freelancers/crew double-booked across overlapping events
+function crewConflicts(companyId){
+  const assignments = [];
+  DB.events.filter(e=>e.companyId===companyId).forEach(ev=>{
+    (ev.crew||[]).forEach(c=> assignments.push({...c, eventId:ev.id, eventName:ev.name, start:ev.date, end:ev.endDate||ev.date}));
+  });
+  const conflicts = [];
+  assignments.forEach((a,i)=>{
+    assignments.forEach((b,j)=>{
+      if(i>=j) return;
+      if(a.name===b.name && rangesOverlap(a.start,a.end,b.start,b.end)){
+        conflicts.push({name:a.name, eventA:a.eventName, eventB:b.eventName, dateA:`${a.start}${a.end!==a.start?' - '+a.end:''}`, dateB:`${b.start}${b.end!==b.start?' - '+b.end:''}`});
+      }
+    });
+  });
+  return conflicts;
+}
+
+/* ================= SHELL ================= */
+function navItemsFor(){
+  if(SESSION.role==='superadmin'){
+    return [
+      {key:'overview', label:'Overview', num:'01'},
+      {key:'companies', label:'Subscriber Companies', num:'02'},
+      {key:'billing', label:'Billing & Plans', num:'03'},
+    ];
+  }
+  const plan = companyById(SESSION.companyId)?.plan || 'pro';
+  if(SESSION.role==='manager'){
+    if(plan==='sme'){
+      return [
+        {key:'events', label:'Events', num:'01'},
+        {key:'kanban', label:'Task Board', num:'02'},
+        {key:'inventory', label:'My Equipment', num:'03'},
+        {key:'crew', label:'Crew & Logistics', num:'04'},
+        {key:'regform', label:'Registration Form', num:'05'},
+        {key:'registration', label:'Guest List & Check-in', num:'06'},
+        {key:'analytics', label:'Event Summary', num:'07'},
+      ];
+    }
+    return [
+      {key:'events', label:'Events', num:'01'},
+      {key:'kanban', label:'Task Board', num:'02'},
+      {key:'inventory', label:'Warehouse & Inventory', num:'03'},
+      {key:'warehouse', label:'Multi-Warehouse Planner', num:'04'},
+      {key:'crew', label:'Crew & Logistics', num:'05'},
+      {key:'regform', label:'Registration Form', num:'06'},
+      {key:'registration', label:'Registration & Check-in', num:'07'},
+      {key:'analytics', label:'Post-Event Analytics', num:'08'},
+      {key:'livestream', label:'Livestream Studio', num:'09'},
+    ];
+  }
+  // freelancer
+  return [
+    {key:'mytasks', label:'My Tasks', num:'01'},
+    {key:'mypay', label:'My Schedule & Pay', num:'02'},
+    {key:'scanstation', label:'Scan Station', num:'03'},
+    {key:'checkin', label:'Check-in Desk', num:'04'},
+  ];
+}
+
+function renderShell(){
+  const nav = navItemsFor();
+  const company = SESSION.companyId ? companyById(SESSION.companyId) : null;
+  const ev = getActiveEvent();
+
+  let eventSwitcher = '';
+  if(SESSION.role!=='superadmin'){
+    const evs = eventsForCompany(SESSION.companyId);
+    eventSwitcher = `
+      <select id="eventSwitcher" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);font-size:12.5px;padding:6px 10px;border-radius:8px;font-family:var(--mono);">
+        ${evs.map(e=>`<option value="${e.id}" ${e.id===SESSION.activeEventId?'selected':''}>${e.name}</option>`).join('')}
+      </select>`;
+  }
+
+  return `
+    <button class="mobile-toggle btn btn-ghost btn-sm" id="mobileNavBtn" style="position:fixed;top:12px;left:12px;z-index:60;">☰</button>
+    <div class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">E</div>
+        <div class="brand-text"><b>EventOS</b><span>${company ? company.name : 'Platform Console'}</span></div>
+      </div>
+      <div class="nav-section" style="flex:1;overflow:auto;">
+        <div class="nav-label">${SESSION.role==='superadmin'?'Platform':'Console'}</div>
+        ${nav.map(n=>`
+          <div class="nav-item ${SESSION.page===n.key?'active':''}" data-page="${n.key}">
+            <div class="num">${n.num}</div><div>${n.label}</div>
+          </div>`).join('')}
+      </div>
+      <div class="sidebar-foot">
+        <div class="user-chip">
+          <div class="avatar">${initials(SESSION.user.name)}</div>
+          <div class="uinfo"><b>${SESSION.user.name}</b><span>${SESSION.role.toUpperCase()}${company?' · '+planLabel(company.plan):''}</span></div>
+        </div>
+        <button class="btn btn-ghost btn-block btn-sm" id="logoutBtn">Sign out</button>
+      </div>
+    </div>
+    <div class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <div class="crumb">CONSOLE / <b>${navLabelFor(SESSION.page)}</b></div>
+          ${ev && ev.status==='live' ? `<div class="onair"><span class="dot"></span> ON AIR — ${ev.name}</div>` : ''}
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          ${eventSwitcher}
+          <button class="theme-toggle" id="themeToggleShell">${getTheme()==='dark' ? '☼' : '☾'}</button>
+        </div>
+      </div>
+      <div class="content" id="content">
+        ${renderPage()}
+      </div>
+    </div>`;
+}
+
+function navLabelFor(key){
+  const all = navItemsFor();
+  const f = all.find(n=>n.key===key);
+  return f ? f.label : key;
+}
+
+function bindShell(){
+  document.getElementById('themeToggleShell').addEventListener('click', toggleTheme);
+  document.querySelectorAll('.nav-item').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      SESSION.page = el.dataset.page;
+      render();
+    });
+  });
+  const logout = document.getElementById('logoutBtn');
+  if(logout) logout.addEventListener('click', ()=>{
+    if(CLOUD_ENABLED) fbAuth.signOut().catch(()=>{});
+    SESSION = {role:null,user:null,companyId:null,activeEventId:null,page:null};
+    render();
+  });
+  const sw = document.getElementById('eventSwitcher');
+  if(sw) sw.addEventListener('change', ()=>{
+    SESSION.activeEventId = sw.value;
+    render();
+  });
+  const mobileBtn = document.getElementById('mobileNavBtn');
+  if(mobileBtn) mobileBtn.addEventListener('click', ()=>{
+    document.getElementById('sidebar').classList.toggle('open');
+  });
+
+  bindPage();
+}
+
+/* ================= PAGE ROUTER ================= */
+function renderPage(){
+  if(SESSION.role==='superadmin'){
+    if(SESSION.page==='overview') return pageSAOverview();
+    if(SESSION.page==='companies') return pageSACompanies();
+    if(SESSION.page==='billing') return pageSABilling();
+  }
+  if(SESSION.role==='manager'){
+    if(SESSION.page==='events') return pageEvents();
+    if(SESSION.page==='kanban') return pageKanban();
+    if(SESSION.page==='inventory') return pageInventory();
+    if(SESSION.page==='warehouse') return pageWarehouse();
+    if(SESSION.page==='crew') return pageCrew();
+    if(SESSION.page==='regform') return pageRegForm();
+    if(SESSION.page==='registration') return pageRegistration();
+    if(SESSION.page==='analytics') return pageAnalytics();
+    if(SESSION.page==='livestream') return pageLivestream();
+  }
+  if(SESSION.role==='freelancer'){
+    if(SESSION.page==='mytasks') return pageMyTasks();
+    if(SESSION.page==='mypay') return pageMyPay();
+    if(SESSION.page==='scanstation') return pageScanStation();
+    if(SESSION.page==='checkin') return pageCheckin();
+  }
+  return `<div class="empty"><div class="big">Nothing here yet</div>Select a section from the left.</div>`;
+}
+
+function bindPage(){
+  if(SESSION.role==='superadmin'){
+    if(SESSION.page==='companies') bindSACompanies();
+  }
+  if(SESSION.role==='manager'){
+    if(SESSION.page==='events') bindEvents();
+    if(SESSION.page==='kanban') bindKanban();
+    if(SESSION.page==='inventory') bindInventory();
+    if(SESSION.page==='warehouse') bindWarehouse();
+    if(SESSION.page==='crew') bindCrew();
+    if(SESSION.page==='regform') bindRegForm();
+    if(SESSION.page==='registration') bindRegistration();
+    if(SESSION.page==='analytics') bindAnalytics();
+    if(SESSION.page==='livestream') bindLivestream();
+  }
+  if(SESSION.role==='freelancer'){
+    if(SESSION.page==='mytasks') bindMyTasks();
+    if(SESSION.page==='mypay') bindMyPay();
+    if(SESSION.page==='scanstation') bindScanStation();
+    if(SESSION.page==='checkin') bindCheckin();
+  }
+}
+
+/* ================= SUPER ADMIN ================= */
+function pageSAOverview(){
+  const totalMRR = DB.companies.reduce((s,c)=>s+c.mrr,0);
+  const active = DB.companies.filter(c=>c.status==='active').length;
+  const trials = DB.companies.filter(c=>c.status==='trial').length;
+  const proCount = DB.companies.filter(c=>c.plan==='pro').length;
+  const smeCount = DB.companies.filter(c=>c.plan==='sme').length;
+  const liveEvents = DB.events.filter(e=>e.status==='live').length;
+  const upcoming = DB.events.filter(e=>e.status==='upcoming').length;
+
+  return `
+    <div class="page-head">
+      <div><h1>Platform Overview</h1><p>Across all subscriber companies on EventOS.</p></div>
+    </div>
+    <div class="grid cols-4" style="margin-bottom:24px;">
+      <div class="card stat-card"><div class="stat-label">Monthly Recurring Revenue</div><div class="stat-value">RM ${totalMRR.toLocaleString()}</div><div class="stat-sub up">↑ across ${DB.companies.length} accounts</div></div>
+      <div class="card stat-card"><div class="stat-label">Active Subscriptions</div><div class="stat-value">${active}</div><div class="stat-sub">${trials} on trial</div></div>
+      <div class="card stat-card"><div class="stat-label">Plan Mix</div><div class="stat-value">${proCount} / ${smeCount}</div><div class="stat-sub">PRO vs SME accounts</div></div>
+      <div class="card stat-card"><div class="stat-label">Events Right Now</div><div class="stat-value">${liveEvents}</div><div class="stat-sub ${liveEvents>0?'up':''}">${liveEvents>0?'Live event in progress':'No live events'} · ${upcoming} upcoming</div></div>
+    </div>
+
+    <div class="section-title">Live &amp; Upcoming Events <span class="tag">All Companies</span></div>
+    <div>
+      ${DB.events.map(e=>{
+        const c = companyById(e.companyId);
+        const d = fmtDate(e.date);
+        return `<div class="event-row" style="cursor:default;">
+          <div class="event-date"><div class="d">${d.day}</div><div class="m">${d.mon}</div></div>
+          <div class="event-meta"><h3>${e.name}</h3><span>${c.name} · ${e.venue}</span></div>
+          <div>${statusBadge(e.status)}</div>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+function statusBadge(status){
+  if(status==='live') return `<span class="badge green"><span class="cue-dot" style="width:6px;height:6px;background:var(--live);"></span> LIVE</span>`;
+  if(status==='upcoming') return `<span class="badge amber">UPCOMING</span>`;
+  if(status==='done') return `<span class="badge gray">COMPLETED</span>`;
+  if(status==='active') return `<span class="badge green">ACTIVE</span>`;
+  if(status==='trial') return `<span class="badge yellow">TRIAL</span>`;
+  return `<span class="badge gray">${status.toUpperCase()}</span>`;
+}
+
+function pageSACompanies(){
+  return `
+    <div class="page-head">
+      <div><h1>Subscriber Companies</h1><p>Manage event company accounts using EventOS.</p></div>
+      <button class="btn btn-primary btn-sm" id="addCompanyBtn">+ Add company</button>
+    </div>
+    <div class="card" style="padding:0;overflow:auto;">
+      <table>
+        <thead><tr><th>Company</th><th>Region</th><th>Plan</th><th>Status</th><th>MRR</th><th>Events</th><th></th></tr></thead>
+        <tbody>
+        ${DB.companies.map(c=>`
+          <tr>
+            <td><b>${c.name}</b></td>
+            <td>${c.region}</td>
+            <td><span class="plan-pill ${c.plan}">${planLabel(c.plan)}</span></td>
+            <td>${statusBadge(c.status)}</td>
+            <td style="font-family:var(--mono);">RM ${c.mrr}</td>
+            <td>${eventsForCompany(c.id).length}</td>
+            <td><button class="btn btn-ghost btn-sm togglePlan" data-id="${c.id}">Switch plan</button></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+function bindSACompanies(){
+  document.querySelectorAll('.togglePlan').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const c = companyById(b.dataset.id);
+      c.plan = c.plan==='pro' ? 'sme' : 'pro';
+      saveDB();
+      toast(`${c.name} switched to ${planLabel(c.plan)} plan`);
+      render();
+    });
+  });
+  const add = document.getElementById('addCompanyBtn');
+  if(add) add.addEventListener('click', ()=> toast('Demo only — connect billing provider to onboard new companies.'));
+}
+
+function pageSABilling(){
+  const proPrice = 899, smePrice = 149;
+  return `
+    <div class="page-head"><div><h1>Billing &amp; Plans</h1><p>Subscription tiers offered to event companies.</p></div></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <div class="section-title">PRO — Full Production Suite <span class="tag">RM ${proPrice}/mo</span></div>
+        <ul style="font-size:13.5px;color:var(--muted);line-height:2;padding-left:18px;">
+          <li>Unlimited events &amp; team members</li>
+          <li>Warehouse &amp; equipment scan in/out logging</li>
+          <li>QR registration with check-in/out tracking</li>
+          <li>Post-event analytics &amp; exportable reports</li>
+          <li>Custom livestream overlay studio</li>
+          <li>Freelancer crew portal</li>
+        </ul>
+        <div style="margin-top:6px;color:var(--muted);font-size:12px;font-family:var(--mono);">Target: agencies, production houses, conference organisers</div>
+      </div>
+      <div class="card">
+        <div class="section-title">SME / DIY — Self-serve <span class="tag">RM ${smePrice}/mo</span></div>
+        <ul style="font-size:13.5px;color:var(--muted);line-height:2;padding-left:18px;">
+          <li>Up to 3 active events</li>
+          <li>Simple task board</li>
+          <li>Lightweight equipment checklist (no scan logs)</li>
+          <li>Guest list with QR check-in</li>
+          <li>Basic event summary</li>
+          <li>No livestream studio / no multi-warehouse</li>
+        </ul>
+        <div style="margin-top:6px;color:var(--muted);font-size:12px;font-family:var(--mono);">Target: small business owners running their own event (DIY)</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px;">
+      <div class="section-title">Revenue by plan</div>
+      ${(()=>{
+        const proRev = DB.companies.filter(c=>c.plan==='pro').reduce((s,c)=>s+c.mrr,0);
+        const smeRev = DB.companies.filter(c=>c.plan==='sme').reduce((s,c)=>s+c.mrr,0);
+        const total = proRev+smeRev || 1;
+        return `
+          <div class="bar-row"><div class="label">PRO accounts</div><div class="bar-track"><div class="bar-fill" style="width:${proRev/total*100}%;"></div></div><div class="val">RM ${proRev}</div></div>
+          <div class="bar-row"><div class="label">SME accounts</div><div class="bar-track"><div class="bar-fill" style="width:${smeRev/total*100}%;background:linear-gradient(90deg,var(--live),#7fe9dd);"></div></div><div class="val">RM ${smeRev}</div></div>
+        `;
+      })()}
+    </div>`;
+}
+
+/* ================= MANAGER: EVENTS ================= */
+function pageEvents(){
+  const evs = eventsForCompany(SESSION.companyId);
+  const plan = companyById(SESSION.companyId).plan;
+  return `
+    <div class="page-head">
+      <div><h1>Events</h1><p>${plan==='sme' ? 'Plan your event from start to finish.' : 'All productions for your company.'}</p></div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <span class="plan-pill ${plan}">${planLabel(plan)} PLAN</span>
+        <button class="btn btn-primary btn-sm" id="newEventBtn">+ New event</button>
+      </div>
+    </div>
+    <div>
+      ${evs.length ? evs.map(e=>{
+        const d = fmtDate(e.date);
+        const doneT = e.tasks.filter(t=>t.status==='done').length;
+        return `<div class="event-row" data-id="${e.id}">
+          <div class="event-date"><div class="d">${d.day}</div><div class="m">${d.mon}</div></div>
+          <div class="event-meta"><h3>${e.name}</h3><span>${e.venue} · ${doneT}/${e.tasks.length} tasks done · ${e.attendees.length} registered</span></div>
+          <div>${statusBadge(e.status)}</div>
+        </div>`;
+      }).join('') : `<div class="empty"><div class="big">No events yet</div>Create your first event to get started.</div>`}
+    </div>`;
+}
+function bindEvents(){
+  document.querySelectorAll('.event-row[data-id]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      SESSION.activeEventId = el.dataset.id;
+      SESSION.page = 'kanban';
+      render();
+    });
+  });
+  const newBtn = document.getElementById('newEventBtn');
+  if(newBtn) newBtn.addEventListener('click', ()=> openModal(modalNewEvent()));
+}
+function modalNewEvent(){
+  return `
+    <h3>New event</h3>
+    <div class="field"><label>Event name</label><input id="neName" placeholder="e.g. Annual Dinner 2026"></div>
+    <div class="field"><label>Venue</label><input id="neVenue" placeholder="e.g. Sunway Pyramid Convention Centre"></div>
+    <div class="field"><label>Date</label><input id="neDate" type="date"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modalCancel">Cancel</button>
+      <button class="btn btn-primary" id="neCreate">Create event</button>
+    </div>`;
+}
+function bindModalCommon(){
+  const c = document.getElementById('modalCancel');
+  if(c) c.addEventListener('click', closeModal);
+}
+
+/* ================= MANAGER: KANBAN ================= */
+function pageKanban(){
+  const ev = getActiveEvent();
+  if(!ev) return emptyEventState();
+  const cols = [
+    {key:'todo', label:'To Do'},
+    {key:'doing', label:'In Progress'},
+    {key:'done', label:'Done'},
+  ];
+  return `
+    <div class="page-head">
+      <div><h1>${ev.name}</h1><p>${ev.venue} · ${ev.date}${statusInline(ev.status)}</p></div>
+      <button class="btn btn-primary btn-sm" id="addTaskBtn">+ Add task</button>
+    </div>
+    <div class="kanban">
+      ${cols.map(col=>`
+        <div class="kcol" data-col="${col.key}">
+          <div class="kcol-head"><h4>${col.label}</h4><span class="badge gray">${ev.tasks.filter(t=>t.status===col.key).length}</span></div>
+          <div class="kcol-body" data-col="${col.key}">
+            ${ev.tasks.filter(t=>t.status===col.key).map(t=>`
+              <div class="kcard" draggable="true" data-id="${t.id}">
+                <div class="ktitle">${t.title}</div>
+                <div class="kmeta"><span class="assignee">${initials(t.assignee)}</span><span>${t.due}</span></div>
+              </div>`).join('')}
+          </div>
+        </div>`).join('')}
+    </div>`;
+}
+function statusInline(status){
+  if(status==='live') return ` · <span style="color:var(--live);">ON AIR</span>`;
+  if(status==='upcoming') return ` · <span style="color:var(--accent);">UPCOMING</span>`;
+  return ` · <span style="color:var(--muted);">COMPLETED</span>`;
+}
+function emptyEventState(){
+  return `<div class="empty"><div class="big">No event selected</div>Create or select an event from the Events page.</div>`;
+}
+function bindKanban(){
+  const ev = getActiveEvent();
+  if(!ev) return;
+  let dragId = null;
+  document.querySelectorAll('.kcard').forEach(card=>{
+    card.addEventListener('dragstart', ()=>{ dragId = card.dataset.id; card.classList.add('drag'); });
+    card.addEventListener('dragend', ()=>{ card.classList.remove('drag'); });
+  });
+  document.querySelectorAll('.kcol').forEach(col=>{
+    col.addEventListener('dragover', e=>{ e.preventDefault(); col.classList.add('dragover'); });
+    col.addEventListener('dragleave', ()=> col.classList.remove('dragover'));
+    col.addEventListener('drop', e=>{
+      e.preventDefault();
+      col.classList.remove('dragover');
+      const task = ev.tasks.find(t=>t.id===dragId);
+      if(task){ task.status = col.dataset.col; saveDB(); render(); }
+    });
+  });
+  const addBtn = document.getElementById('addTaskBtn');
+  if(addBtn) addBtn.addEventListener('click', ()=> openModal(modalNewTask(ev)));
+}
+function modalNewTask(ev){
+  const assignees = DB.users.filter(u=>u.companyId===ev.companyId);
+  return `
+    <h3>Add task — ${ev.name}</h3>
+    <div class="field"><label>Task title</label><input id="ntTitle" placeholder="e.g. Confirm catering headcount"></div>
+    <div class="field"><label>Assign to</label>
+      <select id="ntAssignee">${assignees.map(a=>`<option>${a.name}</option>`).join('')}</select>
+    </div>
+    <div class="field"><label>Due date</label><input id="ntDue" type="date" value="${ev.date}"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modalCancel">Cancel</button>
+      <button class="btn btn-primary" id="ntCreate">Add task</button>
+    </div>`;
+}
+
+/* ================= MANAGER: INVENTORY ================= */
+function pageInventory(){
+  const ev = getActiveEvent();
+  if(!ev) return emptyEventState();
+  const plan = companyById(SESSION.companyId).plan;
+  return `
+    <div class="page-head">
+      <div><h1>${plan==='sme'?'My Equipment':'Warehouse & Inventory'}</h1><p>${ev.name} · ${plan==='sme'?'Checklist of items for this event.':'Track equipment usage with scan in / scan out.'}</p></div>
+      <button class="btn btn-primary btn-sm" id="addEquipBtn">+ Add equipment</button>
+    </div>
+    <div class="grid cols-2" style="align-items:start;">
+      <div>
+        <div class="section-title">Inventory <span class="tag">${ev.equipment.length} item types</span></div>
+        ${ev.equipment.map(eq=>{
+          const pct = Math.round((eq.out/eq.total)*100);
+          const today = new Date('2026-07-16'); // demo "today"
+          const overdue = eq.rentalReturnDate && new Date(eq.rentalReturnDate) < today;
+          const dueSoon = eq.rentalReturnDate && !overdue && (new Date(eq.rentalReturnDate)-today)/86400000 <= 3;
+          return `<div class="eq-row">
+            <div class="eq-icon">${eq.category.slice(0,3).toUpperCase()}</div>
+            <div class="eq-info">
+              <h4>${eq.name}
+                ${eq.ownership==='rented' ? '<span class="badge amber" style="margin-left:6px;">RENTED</span>' : eq.ownership==='owned' ? '<span class="badge gray" style="margin-left:6px;">OWNED</span>' : ''}
+                ${eq.maintenance==='due' ? '<span class="badge red" style="margin-left:6px;">MAINTENANCE DUE</span>' : ''}
+              </h4>
+              <span>${eq.sku} · ${eq.category}${eq.usageCount?` · used in ${eq.usageCount} events`:''}</span>
+              ${eq.ownership==='rented' ? `<div style="margin-top:6px;font-size:11.5px;font-family:var(--mono);color:${overdue?'var(--danger)':dueSoon?'var(--warning)':'var(--muted)'};">
+                ${eq.rentalVendor} · return by ${eq.rentalReturnDate}${overdue?' — OVERDUE':dueSoon?' — due soon':''}
+              </div>` : ''}
+              <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;"></div></div>
+            </div>
+            <div class="eq-stock">
+              <div class="out">${eq.out}/${eq.total}</div>
+              <div class="total">on site</div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div>
+        ${plan==='pro' ? `
+        <div class="section-title">Scan Log <span class="tag">Latest activity</span></div>
+        <div class="card">
+          ${ev.scanLogs.length ? ev.scanLogs.slice().reverse().map(l=>`
+            <div class="scan-log-item">
+              <div><b>${l.equipment}</b><div class="l">${l.action==='out'?'SCANNED OUT':'SCANNED IN'} · ${l.qty} units · by ${l.by}</div></div>
+              <div class="l">${l.time}</div>
+            </div>`).join('') : `<div class="empty">No scan activity yet</div>`}
+        </div>
+        <div style="margin-top:14px;color:var(--muted);font-size:12.5px;line-height:1.6;">
+          Crew scan equipment QR/barcodes via the <b>Freelancer → Scan Station</b> view (mobile camera) to log items leaving or returning to the warehouse. Stock levels above update automatically.
+        </div>` : `
+        <div class="card">
+          <div class="section-title">DIY tip</div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.7;">
+            Keep this list updated as a simple checklist of what you've rented or borrowed for the event. Upgrade to the <b>PRO plan</b> to unlock barcode scan in/out tracking across multiple warehouses.
+          </div>
+        </div>`}
+      </div>
+    </div>`;
+}
+function bindInventory(){
+  const ev = getActiveEvent();
+  const addBtn = document.getElementById('addEquipBtn');
+  if(addBtn) addBtn.addEventListener('click', ()=> openModal(modalNewEquip(ev)));
+}
+function modalNewEquip(ev){
+  return `
+    <h3>Add equipment — ${ev.name}</h3>
+    <div class="field"><label>Item name</label><input id="eqName" placeholder="e.g. Cordless Drill Set"></div>
+    <div class="field"><label>SKU / Tag code</label><input id="eqSku" placeholder="e.g. TOOL-DR01"></div>
+    <div class="field"><label>Category</label><input id="eqCat" placeholder="e.g. Tools"></div>
+    <div class="field"><label>Total quantity</label><input id="eqTotal" type="number" min="1" value="1"></div>
+    <div class="field"><label>Ownership</label>
+      <select id="eqOwnership"><option value="owned">Owned by company</option><option value="rented">Rented from vendor</option></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modalCancel">Cancel</button>
+      <button class="btn btn-primary" id="eqCreate">Add item</button>
+    </div>`;
+}
+
+/* ================= MANAGER: MULTI-WAREHOUSE PLANNER ================= */
+function pageWarehouse(){
+  const whs = warehousesForCompany(SESSION.companyId);
+  if(!whs.length) return `<div class="empty"><div class="big">No warehouses set up</div>Multi-warehouse inventory is available on the PRO plan.</div>`;
+
+  let conflictCount = 0;
+  let activeRentalRevenue = 0;
+  const sections = whs.map(wh=>{
+    const rows = wh.items.map(item=>{
+      const conflicts = computeConflicts(item, SESSION.companyId);
+      const hasConflict = conflicts.some(c=>c.conflict);
+      if(hasConflict) conflictCount++;
+      const bookedEvents = conflicts.filter(c=> ['live','upcoming','external-rental'].includes(c.status));
+      const rentedOutNow = (item.externalRentals||[]).filter(r=>!r.returned);
+      rentedOutNow.forEach(r=>{
+        const days = Math.max(1, Math.round((new Date(r.end)-new Date(r.start))/86400000)+1);
+        activeRentalRevenue += r.rate * r.qty * days;
+      });
+      return `
+        <div class="eq-row" style="${hasConflict?'border-color:var(--danger);':''}align-items:flex-start;">
+          <div class="eq-icon" style="${hasConflict?'color:var(--danger);':''}">${item.category.slice(0,3).toUpperCase()}</div>
+          <div class="eq-info">
+            <h4>${item.name} ${hasConflict?'<span class=\"badge red\" style=\"margin-left:6px;\">CONFLICT</span>':''}</h4>
+            <span>${item.sku} · ${item.category} · stock: ${item.total}</span>
+            ${bookedEvents.length ? `<div style="margin-top:8px;display:flex;flex-direction:column;gap:4px;">
+              ${bookedEvents.map(b=>`<div style="font-size:11.5px;color:${b.conflict?'var(--danger)':'var(--muted)'};font-family:var(--mono);">
+                ${b.start}${b.end!==b.start?' → '+b.end:''} · ${b.source==='external'?'<span class=\"badge amber\" style=\"margin-right:4px;\">RENTED OUT</span>':'<span class=\"badge gray\" style=\"margin-right:4px;\">OWN EVENT</span>'}${b.eventName} · needs ${b.qty}${b.conflict?` — total ${b.totalNeeded}/${item.total} overlapping, OVER CAPACITY`:''}
+              </div>`).join('')}
+            </div>` : `<div style="margin-top:6px;font-size:11.5px;color:var(--muted2);">No events currently booking this item</div>`}
+            <div style="margin-top:10px;">
+              <button class="btn btn-ghost btn-sm rentOutBtn" data-wh="${wh.id}" data-item="${item.id}">+ Rent out to client</button>
+              ${rentedOutNow.map(r=>`<button class="btn btn-ghost btn-sm returnRentalBtn" data-wh="${wh.id}" data-item="${item.id}" data-rental="${r.id}" style="margin-left:6px;">Mark "${r.client}" returned</button>`).join('')}
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+    return `
+      <div class="section-title">${wh.name} <span class="tag">${wh.location} · ${wh.items.length} item types</span></div>
+      ${rows}
+    `;
+  }).join('<div style="height:8px;"></div>');
+
+  return `
+    <div class="page-head">
+      <div><h1>Multi-Warehouse Planner</h1><p>Live availability across all branches, with overlap conflict detection and external rental income.</p></div>
+    </div>
+    <div class="grid cols-3" style="margin-bottom:18px;">
+      <div class="card stat-card"><div class="stat-label">Warehouses</div><div class="stat-value">${whs.length}</div></div>
+      <div class="card stat-card"><div class="stat-label">Conflicts</div><div class="stat-value" style="color:${conflictCount>0?'var(--danger)':'var(--live)'};">${conflictCount}</div></div>
+      <div class="card stat-card"><div class="stat-label">Active External Rental Income</div><div class="stat-value">RM ${activeRentalRevenue.toLocaleString()}</div><div class="stat-sub">From equipment currently rented out to other companies</div></div>
+    </div>
+    ${conflictCount>0 ? `
+      <div class="card" style="border-color:var(--danger);background:#2A1414;margin-bottom:18px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="badge red">⚠ ${conflictCount} ITEM${conflictCount>1?'S':''} OVER-BOOKED</span>
+          <span style="font-size:13px;color:var(--text);">Some equipment is committed to more than one overlapping event beyond available stock. Reassign from another warehouse or adjust dates.</span>
+        </div>
+      </div>` : `
+      <div class="card" style="border-color:var(--live-dim);background:var(--live-dim);margin-bottom:18px;">
+        <span class="badge green">✓ NO CONFLICTS</span>
+        <span style="font-size:13px;color:var(--text);margin-left:8px;">All equipment commitments fit within available stock across warehouses.</span>
+      </div>`}
+    ${sections}
+    <div style="margin-top:18px;color:var(--muted);font-size:12.5px;line-height:1.7;">
+      Items are linked to events via the Warehouse &amp; Inventory page for each event. When two events with overlapping dates request more of an item than a warehouse holds, it's flagged here — move the booking to another branch (e.g. Penang Satellite Store) or adjust the event's quantity to resolve it. Equipment your company owns can also be <b>rented out to other companies</b> — use "Rent out to client" on any item; that commitment is included in the conflict check above just like your own events.
+    </div>`;
+}
+function bindWarehouse(){
+  document.querySelectorAll('.rentOutBtn').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const wh = warehouseById(b.dataset.wh);
+      const item = wh.items.find(i=>i.id===b.dataset.item);
+      window.__rentOutTarget = item;
+      openModal(modalRentOut(wh, item));
+    });
+  });
+  document.querySelectorAll('.returnRentalBtn').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const wh = warehouseById(b.dataset.wh);
+      const item = wh.items.find(i=>i.id===b.dataset.item);
+      const rental = item.externalRentals.find(r=>r.id===b.dataset.rental);
+      rental.returned = true;
+      saveDB(); toast(`${item.name} marked returned from ${rental.client}`); render();
+    });
+  });
+}
+function modalRentOut(wh, item){
+  return `
+    <h3>Rent out — ${item.name}</h3>
+    <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">${wh.name} · ${item.total} in stock</div>
+    <div class="field"><label>Client / company</label><input id="roClient" placeholder="e.g. Sunrise Productions Sdn Bhd"></div>
+    <div class="field"><label>Contact</label><input id="roContact" placeholder="Phone or email"></div>
+    <div class="field"><label>Quantity</label><input id="roQty" type="number" min="1" max="${item.total}" value="1"></div>
+    <div class="field"><label>Daily rate (RM)</label><input id="roRate" type="number" min="0" value="50"></div>
+    <div class="field"><label>From date</label><input id="roStart" type="date"></div>
+    <div class="field"><label>To date</label><input id="roEnd" type="date"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modalCancel">Cancel</button>
+      <button class="btn btn-primary" id="roCreate">Confirm rental</button>
+    </div>`;
+}
+
+/* ================= MANAGER: CREW & LOGISTICS ================= */
+function pageCrew(){
+  const ev = getActiveEvent();
+  if(!ev) return emptyEventState();
+  const plan = companyById(SESSION.companyId).plan;
+  const conflicts = crewConflicts(SESSION.companyId).filter(c=> c.eventA===ev.name || c.eventB===ev.name);
+  const totalCost = (ev.crew||[]).reduce((s,c)=> s + (c.dayRate * c.daysWorked), 0);
+  const pendingCount = (ev.crew||[]).filter(c=>c.paymentStatus==='pending').length;
+
+  return `
+    <div class="page-head">
+      <div><h1>Crew & Logistics</h1><p>${ev.name} · Freelancer roster, pay status${plan==='pro'?', and vehicle scheduling':''}.</p></div>
+      <button class="btn btn-primary btn-sm" id="addCrewBtn">+ Add crew member</button>
+    </div>
+
+    ${conflicts.length ? `
+      <div class="card" style="border-color:var(--danger);background:#2A1414;margin-bottom:18px;">
+        ${conflicts.map(c=>`
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+            <span class="badge red">⚠ DOUBLE-BOOKED</span>
+            <span style="font-size:13px;color:var(--text);"><b>${c.name}</b> is assigned to both <b>${c.eventA}</b> (${c.dateA}) and <b>${c.eventB}</b> (${c.dateB})</span>
+          </div>`).join('')}
+      </div>` : ''}
+
+    <div class="grid cols-3" style="margin-bottom:18px;">
+      <div class="card stat-card"><div class="stat-label">Crew Assigned</div><div class="stat-value">${(ev.crew||[]).length}</div></div>
+      <div class="card stat-card"><div class="stat-label">Estimated Crew Cost</div><div class="stat-value">RM ${totalCost.toLocaleString()}</div></div>
+      <div class="card stat-card"><div class="stat-label">Payments Pending</div><div class="stat-value" style="color:${pendingCount>0?'var(--warning)':'var(--live)'};">${pendingCount}</div></div>
+    </div>
+
+    <div class="section-title">Crew Roster <span class="tag">${(ev.crew||[]).length} members</span></div>
+    <div class="card" style="padding:0;overflow:auto;margin-bottom:20px;">
+      <table>
+        <thead><tr><th>Name</th><th>Role on site</th><th>Day rate</th><th>Days worked</th><th>Hours logged</th><th>Status</th><th>Payment</th><th></th></tr></thead>
+        <tbody>
+          ${(ev.crew||[]).map(c=>`
+            <tr>
+              <td><b>${c.name}</b>${c.userId?'':' <span class="badge gray" style="margin-left:4px;">EXTERNAL</span>'}</td>
+              <td>${c.roleOnSite}</td>
+              <td style="font-family:var(--mono);">RM ${c.dayRate}</td>
+              <td style="font-family:var(--mono);">${c.daysWorked}</td>
+              <td style="font-family:var(--mono);">${c.hoursLogged || 0}h</td>
+              <td>${c.clockedIn ? `<span class="badge green">CLOCKED IN ${c.clockedIn}</span>` : '<span class="badge gray">OFF SITE</span>'}</td>
+              <td>${c.paymentStatus==='paid' ? '<span class="badge green">PAID</span>' : '<span class="badge amber">PENDING</span>'}</td>
+              <td><button class="btn btn-ghost btn-sm togglePay" data-id="${c.id}">${c.paymentStatus==='paid'?'Mark unpaid':'Mark paid'}</button></td>
+            </tr>`).join('')}
+          ${!(ev.crew||[]).length ? `<tr><td colspan="8" style="text-align:center;color:var(--muted);">No crew assigned yet</td></tr>` : ''}
+        </tbody>
+      </table>
+    </div>
+
+    ${plan==='pro' ? `
+    <div class="section-title">Vehicle & Logistics Schedule <span class="tag">${(ev.vehicles||[]).length} trips</span></div>
+    <div class="card" style="padding:0;overflow:auto;">
+      <table>
+        <thead><tr><th>Type</th><th>Plate</th><th>Driver</th><th>Route</th><th>Time</th><th>Status</th></tr></thead>
+        <tbody>
+          ${(ev.vehicles||[]).map(v=>`
+            <tr>
+              <td>${v.type}</td>
+              <td style="font-family:var(--mono);">${v.plate}</td>
+              <td>${v.driver}</td>
+              <td style="color:var(--muted);">${v.route}</td>
+              <td style="font-family:var(--mono);">${v.time}</td>
+              <td>${v.status==='completed' ? '<span class="badge gray">DONE</span>' : '<span class="badge amber">SCHEDULED</span>'}</td>
+            </tr>`).join('')}
+          ${!(ev.vehicles||[]).length ? `<tr><td colspan="6" style="text-align:center;color:var(--muted);">No trips scheduled</td></tr>` : ''}
+        </tbody>
+      </table>
+      <div style="padding:12px;"><button class="btn btn-ghost btn-sm" id="addVehicleBtn">+ Add trip</button></div>
+    </div>
+    ` : `
+    <div style="margin-top:10px;color:var(--muted);font-size:12.5px;line-height:1.7;">
+      Vehicle &amp; logistics scheduling is available on the PRO plan — useful once you're coordinating equipment transport between warehouse and venue.
+    </div>`}
+  `;
+}
+function bindCrew(){
+  const ev = getActiveEvent();
+  document.querySelectorAll('.togglePay').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const c = ev.crew.find(x=>x.id===b.dataset.id);
+      c.paymentStatus = c.paymentStatus==='paid' ? 'pending' : 'paid';
+      saveDB(); toast(`${c.name} marked as ${c.paymentStatus}`); render();
+    });
+  });
+  const addCrew = document.getElementById('addCrewBtn');
+  if(addCrew) addCrew.addEventListener('click', ()=> openModal(modalNewCrew(ev)));
+  const addVeh = document.getElementById('addVehicleBtn');
+  if(addVeh) addVeh.addEventListener('click', ()=> openModal(modalNewVehicle(ev)));
+}
+function modalNewCrew(ev){
+  return `
+    <h3>Add crew member — ${ev.name}</h3>
+    <div class="field"><label>Name</label><input id="crName" placeholder="e.g. Nurul Aini"></div>
+    <div class="field"><label>Role on site</label><input id="crRole" placeholder="e.g. Usher, AV Tech, Driver"></div>
+    <div class="field"><label>Day rate (RM)</label><input id="crRate" type="number" min="0" value="120"></div>
+    <div class="field"><label>Days assigned</label><input id="crDays" type="number" min="1" value="1"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modalCancel">Cancel</button>
+      <button class="btn btn-primary" id="crCreate">Add crew member</button>
+    </div>`;
+}
+function modalNewVehicle(ev){
+  return `
+    <h3>Add trip — ${ev.name}</h3>
+    <div class="field"><label>Vehicle type</label><input id="vType" placeholder="e.g. Van, 5-ton lorry"></div>
+    <div class="field"><label>Plate number</label><input id="vPlate" placeholder="e.g. ABC 1234"></div>
+    <div class="field"><label>Driver</label><input id="vDriver" placeholder="Driver name"></div>
+    <div class="field"><label>Route</label><input id="vRoute" placeholder="e.g. Warehouse → Venue"></div>
+    <div class="field"><label>Date & time</label><input id="vTime" type="datetime-local"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modalCancel">Cancel</button>
+      <button class="btn btn-primary" id="vCreate">Add trip</button>
+    </div>`;
+}
+
+/* ================= MANAGER: REGISTRATION FORM BUILDER ================= */
+const FIELD_TYPES = ['text','select','number','date'];
+function pageRegForm(){
+  const ev = getActiveEvent();
+  if(!ev) return emptyEventState();
+  if(!ev.registrationFields) ev.registrationFields = [
+    {id:'f_name', label:'Full Name', type:'text', required:true, builtin:true},
+    {id:'f_email', label:'Email', type:'text', required:true, builtin:true},
+    {id:'f_ticket', label:'Ticket Type', type:'select', options:['General'], required:true, builtin:true},
+  ];
+  const publicUrl = `${location.origin}${location.pathname}?register=${ev.id}`;
+
+  return `
+    <div class="page-head">
+      <div><h1>Registration Form</h1><p>${ev.name} · Customise what you collect from participants — every event can be different.</p></div>
+      <button class="btn btn-primary btn-sm" id="addFieldBtn">+ Add field</button>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <div class="section-title">Public registration link <span class="tag">Share with participants</span></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <input id="publicUrlBox" readonly value="${publicUrl}" style="flex:1;min-width:240px;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:10px 12px;border-radius:8px;font-family:var(--mono);font-size:12px;">
+        <button class="btn btn-ghost btn-sm" id="copyLinkBtn">Copy link</button>
+        <button class="btn btn-ghost btn-sm" id="openLinkBtn">Open preview</button>
+      </div>
+      <div style="margin-top:8px;font-size:12px;color:var(--muted);">Anyone with this link can register for this event — no login required.</div>
+    </div>
+
+    <div class="section-title">Form Fields <span class="tag">${ev.registrationFields.length} fields</span></div>
+    <div class="card" style="padding:0;overflow:auto;">
+      <table>
+        <thead><tr><th>Order</th><th>Field label</th><th>Type</th><th>Options</th><th>Required</th><th>Category</th><th></th></tr></thead>
+        <tbody>
+          ${ev.registrationFields.map((f,i)=>`
+            <tr>
+              <td style="font-family:var(--mono);color:var(--muted);">${i+1}</td>
+              <td><b>${f.label}</b>${f.builtin?' <span class="badge gray">CORE</span>':''}</td>
+              <td><span class="badge gray">${f.type.toUpperCase()}</span></td>
+              <td style="color:var(--muted);font-size:12px;">${f.options ? f.options.join(', ') : '—'}</td>
+              <td>${f.required ? '<span class="badge amber">Required</span>' : '<span class="badge gray">Optional</span>'}</td>
+              <td>${f.builtin ? '<span class="badge gray">Built-in</span>' : '<span class="badge green">Demographic</span>'}</td>
+              <td>${f.builtin ? '' : `<button class="btn btn-ghost btn-sm removeFieldBtn" data-id="${f.id}">Remove</button>`}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+
+    <div style="margin-top:16px;color:var(--muted);font-size:12.5px;line-height:1.7;">
+      <b>Name, Email and Ticket Type</b> are always collected (used for check-in and badge printing). Add extra fields like gender, age group, company, job role, city, or dietary requirements depending on what this specific event needs — a wedding might collect almost nothing extra, while a conference sponsor might need full job-title and company data for lead generation. These extra fields automatically appear in the <b>Demographics</b> section of Post-Event Analytics.
+    </div>`;
+}
+function bindRegForm(){
+  const ev = getActiveEvent();
+  const copyBtn = document.getElementById('copyLinkBtn');
+  if(copyBtn) copyBtn.addEventListener('click', ()=>{
+    const box = document.getElementById('publicUrlBox');
+    box.select();
+    navigator.clipboard?.writeText(box.value).then(()=> toast('Link copied')).catch(()=> toast('Copy this link: '+box.value));
+  });
+  const openBtn = document.getElementById('openLinkBtn');
+  if(openBtn) openBtn.addEventListener('click', ()=>{
+    window.open(`${location.pathname}?register=${ev.id}`, '_blank');
+  });
+  const addBtn = document.getElementById('addFieldBtn');
+  if(addBtn) addBtn.addEventListener('click', ()=> openModal(modalNewField(ev)));
+  document.querySelectorAll('.removeFieldBtn').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      ev.registrationFields = ev.registrationFields.filter(f=>f.id!==b.dataset.id);
+      saveDB(); toast('Field removed'); render();
+    });
+  });
+}
+function modalNewField(ev){
+  return `
+    <h3>Add registration field — ${ev.name}</h3>
+    <div class="field"><label>Field label</label><input id="rfLabel" placeholder="e.g. Gender, Age Group, Dietary Requirement"></div>
+    <div class="field"><label>Field type</label>
+      <select id="rfType">
+        <option value="text">Text</option>
+        <option value="select">Dropdown (choose one)</option>
+        <option value="number">Number</option>
+        <option value="date">Date</option>
+      </select>
+    </div>
+    <div class="field" id="rfOptionsWrap"><label>Options (comma separated)</label><input id="rfOptions" placeholder="e.g. Male, Female, Prefer not to say"></div>
+    <div class="field">
+      <label style="display:flex;align-items:center;gap:8px;font-family:var(--body);text-transform:none;letter-spacing:0;">
+        <input type="checkbox" id="rfRequired" style="width:auto;"> Required field
+      </label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modalCancel">Cancel</button>
+      <button class="btn btn-primary" id="rfCreate">Add field</button>
+    </div>`;
+}
+
+
+function pageRegistration(){
+  const ev = getActiveEvent();
+  const checkedOut = ev.attendees.filter(a=>a.checkedOut).length;
+  return `
+    <div class="page-head">
+      <div><h1>Registration & Check-in</h1><p>${ev.name} · Guest list with QR codes for check-in/out.</p></div>
+      <button class="btn btn-primary btn-sm" id="addAttendeeBtn">+ Add attendee</button>
+    </div>
+    <div class="grid cols-3" style="margin-bottom:18px;">
+      <div class="card stat-card"><div class="stat-label">Registered</div><div class="stat-value">${ev.attendees.length}</div></div>
+      <div class="card stat-card"><div class="stat-label">Checked In</div><div class="stat-value" style="color:var(--live);">${checkedIn}</div></div>
+      <div class="card stat-card"><div class="stat-label">Checked Out</div><div class="stat-value">${checkedOut}</div></div>
+    </div>
+    <div class="card" style="padding:0;overflow:auto;">
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Ticket</th><th>Status</th><th>Check-in time</th><th>QR Code</th></tr></thead>
+        <tbody>
+          ${ev.attendees.map(a=>`
+            <tr>
+              <td><b>${a.name}</b></td>
+              <td style="color:var(--muted);">${a.email}</td>
+              <td><span class="badge gray">${a.ticket}</span></td>
+              <td>${a.checkedOut ? '<span class="badge gray">CHECKED OUT</span>' : a.checkedIn ? '<span class="badge green">CHECKED IN</span>' : '<span class="badge amber">NOT ARRIVED</span>'}</td>
+              <td style="font-family:var(--mono);color:var(--muted);">${a.checkInTime || '—'}</td>
+              <td><button class="btn btn-ghost btn-sm showQR" data-id="${a.id}">View QR</button></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+function bindRegistration(){
+  const ev = getActiveEvent();
+  document.querySelectorAll('.showQR').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const a = ev.attendees.find(x=>x.id===b.dataset.id);
+      openModal(`
+        <h3>${a.name}</h3>
+        <div style="display:flex;justify-content:center;margin:14px 0;"><div class="qr-canvas" id="qrTarget"></div></div>
+        <div style="text-align:center;color:var(--muted);font-size:12.5px;font-family:var(--mono);">CODE: EVT-${ev.id}-${a.id}</div>
+        <div class="modal-actions"><button class="btn btn-ghost" id="modalCancel">Close</button></div>
+      `);
+      setTimeout(()=>{
+        const target = document.getElementById('qrTarget');
+        if(target && window.QRCode){
+          new QRCode(target, {text:`EVT-${ev.id}-${a.id}`, width:160, height:160, colorDark:'#0B0D10', colorLight:'#ffffff'});
+        }
+      },10);
+    });
+  });
+  const addBtn = document.getElementById('addAttendeeBtn');
+  if(addBtn) addBtn.addEventListener('click', ()=> openModal(modalNewAttendee(ev)));
+}
+function modalNewAttendee(ev){
+  return `
+    <h3>Add attendee — ${ev.name}</h3>
+    <div class="field"><label>Full name</label><input id="atName" placeholder="e.g. Siti Norhaliza"></div>
+    <div class="field"><label>Email</label><input id="atEmail" placeholder="name@example.com"></div>
+    <div class="field"><label>Ticket type</label>
+      <select id="atTicket"><option>General</option><option>VIP</option><option>Speaker</option><option>Guest</option></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modalCancel">Cancel</button>
+      <button class="btn btn-primary" id="atCreate">Add attendee</button>
+    </div>`;
+}
+
+/* ================= MANAGER: ANALYTICS ================= */
+function pageAnalytics(){
+  const ev = getActiveEvent();
+  if(!ev) return emptyEventState();
+  const a = ev.analytics;
+  const attendanceRate = ev.attendees.length ? Math.round((ev.attendees.filter(x=>x.checkedIn).length / ev.attendees.length)*100) : 0;
+  const eqUtil = ev.equipment.map(e=>({name:e.name, pct: Math.round((e.out/e.total)*100)})).sort((x,y)=>y.pct-x.pct).slice(0,6);
+  const taskStats = ['done','doing','todo'].map(s=>({s, count: ev.tasks.filter(t=>t.status===s).length}));
+
+  // Demographics: distribution for each custom (non-builtin select) registration field,
+  // based on the responses captured at registration
+  const demoFields = (ev.registrationFields||[]).filter(f=> f.type==='select' && !f.builtin);
+  const demoData = demoFields.map(f=>{
+    const counts = {};
+    ev.attendees.forEach(a=>{
+      const val = a.responses?.[f.id];
+      if(val){ counts[val] = (counts[val]||0)+1; }
+    });
+    const total = Object.values(counts).reduce((s,c)=>s+c,0);
+    const rows = Object.entries(counts).sort((x,y)=>y[1]-x[1]).map(([label,count])=>({label, count, pct: total? Math.round((count/total)*100):0}));
+    return {label:f.label, rows, total};
+  }).filter(d=>d.total>0);
+  return `
+    <div class="page-head"><div><h1>Post-Event Analytics</h1><p>${ev.name}</p></div></div>
+    <div class="grid cols-4" style="margin-bottom:20px;">
+      <div class="card stat-card"><div class="stat-label">Registered</div><div class="stat-value">${a.registered}</div></div>
+      <div class="card stat-card"><div class="stat-label">Checked In</div><div class="stat-value">${ev.attendees.filter(x=>x.checkedIn).length}</div><div class="stat-sub up">${attendanceRate}% attendance</div></div>
+      <div class="card stat-card"><div class="stat-label">Peak Check-in Hour</div><div class="stat-value" style="font-size:18px;">${a.peakHour}</div></div>
+      <div class="card stat-card"><div class="stat-label">Avg. Dwell Time</div><div class="stat-value" style="font-size:18px;">${a.avgDwell}</div></div>
+    </div>
+    <div class="grid cols-2">
+      <div class="card">
+        <div class="section-title">Equipment Utilisation <span class="tag">% deployed</span></div>
+        ${eqUtil.map(e=>`<div class="bar-row"><div class="label">${e.name}</div><div class="bar-track"><div class="bar-fill" style="width:${e.pct}%;"></div></div><div class="val">${e.pct}%</div></div>`).join('')}
+      </div>
+      <div class="card">
+        <div class="section-title">Task Completion <span class="tag">${ev.tasks.length} total</span></div>
+        ${taskStats.map(t=>{
+          const pct = ev.tasks.length ? Math.round((t.count/ev.tasks.length)*100) : 0;
+          const label = t.s==='done'?'Done':t.s==='doing'?'In Progress':'To Do';
+          return `<div class="bar-row"><div class="label">${label}</div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${t.s==='done'?'linear-gradient(90deg,var(--live),#7fe9dd)':'linear-gradient(90deg,var(--accent),#ffb27a)'};"></div></div><div class="val">${t.count}</div></div>`;
+        }).join('')}
+        <div style="margin-top:14px;font-size:12px;color:var(--muted);">No-shows: <b style="color:var(--text);">${a.noShow}</b> · ${a.registered ? Math.round((a.noShow/a.registered)*100):0}% of registrations</div>
+      </div>
+    </div>
+
+    <div class="section-title" style="margin-top:24px;">Participant Demographics <span class="tag">From registration responses</span></div>
+    ${demoData.length ? `<div class="grid cols-2">
+      ${demoData.map(d=>`
+        <div class="card">
+          <div class="section-title">${d.label} <span class="tag">${d.total} responses</span></div>
+          ${d.rows.map(r=>`<div class="bar-row"><div class="label">${r.label}</div><div class="bar-track"><div class="bar-fill" style="width:${r.pct}%;background:linear-gradient(90deg,var(--live),#7fe9dd);"></div></div><div class="val">${r.count} (${r.pct}%)</div></div>`).join('')}
+        </div>`).join('')}
+    </div>` : `<div class="empty"><div class="big">No demographic fields configured</div>Add custom fields like Gender, Age Group, Company or City on the <b>Registration Form</b> page — responses will appear here automatically.</div>`}
+
+    <div class="card" style="margin-top:16px;">
+      <div class="section-title">Export</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-sm" id="exportAttendance">Export attendance CSV</button>
+        <button class="btn btn-ghost btn-sm" id="exportEquipment">Export equipment report CSV</button>
+        <button class="btn btn-ghost btn-sm" id="exportPDF">Generate client PDF summary</button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px;">
+      <div class="section-title">Post-Event Notes <span class="tag">Internal — for next time</span></div>
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;line-height:1.6;">
+        Capture what went well, what didn't, vendor issues, venue quirks — so the next event doesn't repeat the same mistakes.
+      </div>
+      <textarea id="postMortemNotes" rows="5" style="width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:12px;border-radius:8px;font-family:var(--body);font-size:13.5px;resize:vertical;" placeholder="e.g. AV vendor delivered 2 hours late — confirm delivery slot in writing next time. Loading dock at this venue only fits vans, not lorries.">${ev.postMortem || ''}</textarea>
+      <button class="btn btn-primary btn-sm" id="savePostMortem" style="margin-top:10px;">Save notes</button>
+    </div>`;
+}
+
+function downloadCSV(filename, rows){
+  const csv = rows.map(r=> r.map(cell=>{
+    const s = String(cell ?? '');
+    return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+  }).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+function bindAnalytics(){
+  const ev = getActiveEvent();
+  if(!ev) return;
+  const att = document.getElementById('exportAttendance');
+  if(att) att.addEventListener('click', ()=>{
+    const extraFields = (ev.registrationFields||[]).filter(f=>!f.builtin);
+    const rows = [['Name','Email','Ticket Type','Checked In','Check-in Time','Checked Out', ...extraFields.map(f=>f.label)]];
+    ev.attendees.forEach(a=> rows.push([a.name, a.email, a.ticket, a.checkedIn?'Yes':'No', a.checkInTime||'', a.checkedOut?'Yes':'No', ...extraFields.map(f=> a.responses?.[f.id] || '')]));
+    downloadCSV(`${ev.name.replace(/\s+/g,'_')}_attendance.csv`, rows);
+    toast('Attendance CSV downloaded');
+  });
+  const pdf = document.getElementById('exportPDF');
+  if(pdf) pdf.addEventListener('click', ()=> generateClientPDF(ev));
+
+  const eq = document.getElementById('exportEquipment');
+  if(eq) eq.addEventListener('click', ()=>{
+    const rows = [['Item','SKU','Category','Total Stock','Deployed On-site','Utilisation %']];
+    ev.equipment.forEach(e=> rows.push([e.name, e.sku, e.category, e.total, e.out, Math.round((e.out/e.total)*100)]));
+    downloadCSV(`${ev.name.replace(/\s+/g,'_')}_equipment.csv`, rows);
+    toast('Equipment report CSV downloaded');
+  });
+
+  const pm = document.getElementById('savePostMortem');
+  if(pm) pm.addEventListener('click', ()=>{
+    ev.postMortem = document.getElementById('postMortemNotes').value;
+    saveDB(); toast('Notes saved');
+  });
+}
+
+function generateClientPDF(ev){
+  if(typeof window.jspdf === 'undefined'){ toast('PDF library unavailable'); return; }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({unit:'pt', format:'a4'});
+  const margin = 48;
+  let y = margin;
+  const company = companyById(ev.companyId);
+  const pageW = doc.internal.pageSize.getWidth();
+
+  // Header band
+  doc.setFillColor(11,13,16);
+  doc.rect(0,0,pageW,90,'F');
+  doc.setTextColor(255,138,61);
+  doc.setFont('helvetica','bold'); doc.setFontSize(20);
+  doc.text('EventOS', margin, 38);
+  doc.setTextColor(230,230,230); doc.setFontSize(11); doc.setFont('helvetica','normal');
+  doc.text('Post-Event Summary Report', margin, 58);
+  doc.setTextColor(150,150,150); doc.setFontSize(9);
+  doc.text(`Generated ${new Date().toLocaleDateString()} · ${company.name}`, margin, 75);
+
+  y = 120;
+  doc.setTextColor(20,20,20);
+  doc.setFont('helvetica','bold'); doc.setFontSize(16);
+  doc.text(ev.name, margin, y); y+=18;
+  doc.setFont('helvetica','normal'); doc.setFontSize(10);
+  doc.setTextColor(90,90,90);
+  doc.text(`${ev.venue}`, margin, y); y+=14;
+  doc.text(`${ev.date}${ev.endDate && ev.endDate!==ev.date ? ' - '+ev.endDate : ''}`, margin, y); y+=28;
+
+  // Stats grid
+  const stats = [
+    ['Registered', String(ev.analytics.registered)],
+    ['Checked In', String(ev.attendees.filter(a=>a.checkedIn).length)],
+    ['No-shows', String(ev.analytics.noShow)],
+    ['Peak Check-in Hour', ev.analytics.peakHour],
+    ['Avg. Dwell Time', ev.analytics.avgDwell],
+    ['Tasks Completed', `${ev.tasks.filter(t=>t.status==='done').length} / ${ev.tasks.length}`],
+  ];
+  const colW = (pageW - margin*2)/2;
+  stats.forEach((s,i)=>{
+    const col = i%2, row = Math.floor(i/2);
+    const x = margin + col*colW;
+    const yy = y + row*42;
+    doc.setDrawColor(225,222,216);
+    doc.roundedRect(x, yy, colW-12, 34, 4, 4);
+    doc.setFontSize(8); doc.setTextColor(140,140,140);
+    doc.text(s[0].toUpperCase(), x+10, yy+13);
+    doc.setFontSize(13); doc.setTextColor(20,20,20); doc.setFont('helvetica','bold');
+    doc.text(s[1], x+10, yy+27);
+    doc.setFont('helvetica','normal');
+  });
+  y += Math.ceil(stats.length/2)*42 + 24;
+
+  // Equipment utilisation table
+  doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor(20,20,20);
+  doc.text('Equipment Utilisation', margin, y); y += 8;
+  doc.setDrawColor(225,222,216); doc.line(margin, y, pageW-margin, y); y += 16;
+  doc.setFontSize(9);
+  ev.equipment.forEach(e=>{
+    const pct = Math.round((e.out/e.total)*100);
+    doc.setFont('helvetica','normal'); doc.setTextColor(60,60,60);
+    doc.text(e.name, margin, y);
+    doc.text(`${e.out}/${e.total} (${pct}%)`, pageW-margin-60, y);
+    // bar
+    doc.setFillColor(235,232,226);
+    doc.rect(margin, y+4, pageW-margin*2-80, 4, 'F');
+    doc.setFillColor(255,138,61);
+    doc.rect(margin, y+4, (pageW-margin*2-80)*(pct/100), 4, 'F');
+    y += 18;
+    if(y > 740){ doc.addPage(); y = margin; }
+  });
+
+  y += 14;
+  // Task breakdown
+  doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor(20,20,20);
+  doc.text('Task Completion', margin, y); y += 8;
+  doc.setDrawColor(225,222,216); doc.line(margin, y, pageW-margin, y); y += 16;
+  ['done','doing','todo'].forEach(s=>{
+    const count = ev.tasks.filter(t=>t.status===s).length;
+    const label = s==='done'?'Done':s==='doing'?'In Progress':'To Do';
+    doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(60,60,60);
+    doc.text(label, margin, y);
+    doc.text(String(count), pageW-margin-20, y);
+    y += 16;
+  });
+
+  // Footer
+  doc.setFontSize(8); doc.setTextColor(150,150,150);
+  doc.text('Generated by EventOS — eventos.app', margin, 800);
+
+  doc.save(`${ev.name.replace(/\s+/g,'_')}_summary.pdf`);
+  toast('Client PDF summary downloaded');
+}
+
+function pageLivestream(){
+  const ev = getActiveEvent();
+  if(!ev) return emptyEventState();
+  return `
+    <div class="page-head"><div><h1>Livestream Studio</h1><p>${ev.name} · Branded viewer window for this event.</p></div></div>
+    <div class="grid cols-2" style="align-items:start;">
+      <div>
+        <div class="section-title">Preview <span class="tag">${ev.livestreamUrl ? 'Source connected' : 'No source'}</span></div>
+        ${ev.livestreamUrl ? `
+          <div class="live-frame-wrap" style="position:relative;">
+            <iframe src="${ev.livestreamUrl}" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="overlay-chip">🔴 ${ev.overlay.title}</span>
+            <span class="overlay-chip">${ev.overlay.sub}</span>
+            ${ev.overlay.sponsor?`<span class="overlay-chip">${ev.overlay.sponsor}</span>`:''}
+          </div>
+        ` : `<div class="empty"><div class="big">No stream source connected</div>Connect a YouTube Live, Facebook Live or RTMP (Mux/Cloudflare) source below.</div>`}
+      </div>
+      <div>
+        <div class="section-title">Stream settings</div>
+        <div class="card">
+          <div class="field"><label>Embed URL (YouTube/Facebook/Mux player)</label><input id="lsUrl" value="${ev.livestreamUrl}" placeholder="https://www.youtube.com/embed/..."></div>
+          <div class="field"><label>Overlay title</label><input id="lsTitle" value="${ev.overlay.title}"></div>
+          <div class="field"><label>Overlay subtitle</label><input id="lsSub" value="${ev.overlay.sub}"></div>
+          <div class="field"><label>Sponsor / branding line</label><input id="lsSponsor" value="${ev.overlay.sponsor}" placeholder="Presented by ..."></div>
+          <button class="btn btn-primary btn-block" id="lsSave">Save stream settings</button>
+        </div>
+        <div style="margin-top:14px;color:var(--muted);font-size:12.5px;line-height:1.7;">
+          Tip: paste a YouTube Live / Facebook Live embed link, or a player URL from a provider like Mux / Cloudflare Stream for RTMP ingest. The overlay text appears as a branded chip below the player and can be shared as a public viewer link with clients.
+        </div>
+      </div>
+    </div>`;
+}
+function bindLivestream(){
+  const ev = getActiveEvent();
+  const save = document.getElementById('lsSave');
+  if(save) save.addEventListener('click', ()=>{
+    ev.livestreamUrl = document.getElementById('lsUrl').value.trim();
+    ev.overlay.title = document.getElementById('lsTitle').value.trim();
+    ev.overlay.sub = document.getElementById('lsSub').value.trim();
+    ev.overlay.sponsor = document.getElementById('lsSponsor').value.trim();
+    saveDB();
+    toast('Stream settings saved');
+    render();
+  });
+}
+
+/* ================= FREELANCER: MY TASKS ================= */
+function pageMyTasks(){
+  const name = SESSION.user.name;
+  const myEvents = eventsForCompany(SESSION.companyId);
+  const myTasks = [];
+  myEvents.forEach(ev=> ev.tasks.filter(t=>t.assignee===name).forEach(t=> myTasks.push({...t, eventName: ev.name, eventId: ev.id})));
+  const order = {todo:0, doing:1, done:2};
+  myTasks.sort((a,b)=> order[a.status]-order[b.status]);
+  return `
+    <div class="page-head"><div><h1>My Tasks</h1><p>Assigned to ${name} across all events.</p></div></div>
+    ${myTasks.length ? myTasks.map(t=>`
+      <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
+        <div>
+          <div style="font-weight:600;font-size:14px;margin-bottom:4px;">${t.title}</div>
+          <div style="font-size:12px;color:var(--muted);">${t.eventName} · due ${t.due}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          ${statusBadgeTask(t.status)}
+          ${t.status!=='done' ? `<button class="btn btn-ghost btn-sm advanceTask" data-event="${t.eventId}" data-id="${t.id}">${t.status==='todo'?'Start':'Mark done'}</button>` : ''}
+        </div>
+      </div>`).join('') : `<div class="empty"><div class="big">No tasks assigned</div>Check back later.</div>`}
+  `;
+}
+function statusBadgeTask(s){
+  if(s==='done') return `<span class="badge green">DONE</span>`;
+  if(s==='doing') return `<span class="badge amber">IN PROGRESS</span>`;
+  return `<span class="badge gray">TO DO</span>`;
+}
+function bindMyTasks(){
+  document.querySelectorAll('.advanceTask').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const ev = DB.events.find(e=>e.id===b.dataset.event);
+      const t = ev.tasks.find(x=>x.id===b.dataset.id);
+      t.status = t.status==='todo' ? 'doing' : 'done';
+      saveDB();
+      toast('Task updated');
+      render();
+    });
+  });
+}
+
+/* ================= FREELANCER: MY SCHEDULE & PAY ================= */
+function pageMyPay(){
+  const name = SESSION.user.name;
+  const myEvents = eventsForCompany(SESSION.companyId);
+  const assignments = [];
+  myEvents.forEach(ev=> (ev.crew||[]).filter(c=>c.name===name).forEach(c=> assignments.push({...c, eventName: ev.name, eventId: ev.id, date: ev.date, endDate: ev.endDate||ev.date})));
+
+  // flag double-bookings for this freelancer
+  const conflicts = [];
+  assignments.forEach((a,i)=> assignments.forEach((b,j)=>{
+    if(i<j && rangesOverlap(a.date,a.endDate,b.date,b.endDate)) conflicts.push([a,b]);
+  }));
+
+  const totalEarned = assignments.reduce((s,a)=> s + a.dayRate*a.daysWorked, 0);
+  const totalPending = assignments.filter(a=>a.paymentStatus==='pending').reduce((s,a)=> s + a.dayRate*a.daysWorked, 0);
+
+  return `
+    <div class="page-head"><div><h1>My Schedule & Pay</h1><p>${name}'s assignments across all events.</p></div></div>
+
+    ${conflicts.length ? `
+      <div class="card" style="border-color:var(--danger);background:#2A1414;margin-bottom:18px;">
+        ${conflicts.map(([a,b])=>`
+          <div style="font-size:13px;color:var(--text);"><span class="badge red" style="margin-right:8px;">⚠ SCHEDULE CLASH</span>You're booked on both <b>${a.eventName}</b> (${a.date}) and <b>${b.eventName}</b> (${b.date}) — flag this to your manager.</div>
+        `).join('')}
+      </div>` : ''}
+
+    <div class="grid cols-3" style="margin-bottom:18px;">
+      <div class="card stat-card"><div class="stat-label">Assignments</div><div class="stat-value">${assignments.length}</div></div>
+      <div class="card stat-card"><div class="stat-label">Total Earned (logged days)</div><div class="stat-value">RM ${totalEarned.toLocaleString()}</div></div>
+      <div class="card stat-card"><div class="stat-label">Pending Payment</div><div class="stat-value" style="color:${totalPending>0?'var(--warning)':'var(--live)'};">RM ${totalPending.toLocaleString()}</div></div>
+    </div>
+
+    ${assignments.length ? assignments.map(a=>`
+      <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap;">
+        <div>
+          <div style="font-weight:600;font-size:14px;margin-bottom:4px;">${a.eventName}</div>
+          <div style="font-size:12px;color:var(--muted);">${a.roleOnSite} · ${a.date}${a.endDate!==a.date?' → '+a.endDate:''} · RM ${a.dayRate}/day × ${a.daysWorked} day(s)</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          ${a.paymentStatus==='paid' ? '<span class="badge green">PAID</span>' : '<span class="badge amber">PAYMENT PENDING</span>'}
+          ${a.clockedIn ? `<span class="badge green">CLOCKED IN ${a.clockedIn}</span><button class="btn btn-ghost btn-sm clockBtn" data-event="${a.eventId}" data-id="${a.id}" data-action="out">Clock out</button>`
+            : `<button class="btn btn-primary btn-sm clockBtn" data-event="${a.eventId}" data-id="${a.id}" data-action="in">Clock in</button>`}
+        </div>
+      </div>`).join('') : `<div class="empty"><div class="big">No assignments yet</div>Your manager hasn't scheduled you for an event.</div>`}
+  `;
+}
+function bindMyPay(){
+  document.querySelectorAll('.clockBtn').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const ev = DB.events.find(e=>e.id===b.dataset.event);
+      const c = ev.crew.find(x=>x.id===b.dataset.id);
+      if(b.dataset.action==='in'){
+        c.clockedIn = new Date().toTimeString().slice(0,5);
+        toast('Clocked in — have a great shift!');
+      } else {
+        c.clockedIn = null;
+        c.hoursLogged = (c.hoursLogged||0) + 8; // demo: assume an 8-hour shift
+        toast('Clocked out — 8 hours logged');
+      }
+      saveDB(); render();
+    });
+  });
+}
+
+/* ================= FREELANCER: SCAN STATION ================= */
+let scannerInstance = null;
+function pageScanStation(){
+  const ev = getActiveEvent();
+  if(!ev) return emptyEventState();
+  return `
+    <div class="page-head"><div><h1>Scan Station</h1><p>${ev.name} · Scan equipment QR/barcode to log out or back in.</p></div></div>
+    <div class="grid cols-2" style="align-items:start;">
+      <div>
+        <div class="section-title">Camera Scanner</div>
+        <div class="scan-box">
+          <div class="field" style="margin-bottom:14px;text-align:left;">
+            <label>Action</label>
+            <select id="scanAction"><option value="out">Scan OUT (leaving warehouse)</option><option value="in">Scan IN (returning to warehouse)</option></select>
+          </div>
+          <div id="qr-reader"></div>
+          <div style="margin-top:12px;">
+            <button class="btn btn-ghost btn-sm" id="startScanBtn">Start camera</button>
+            <button class="btn btn-ghost btn-sm hidden" id="stopScanBtn">Stop camera</button>
+          </div>
+          <div style="margin-top:14px;font-size:12px;color:var(--muted);">Or simulate a scan:</div>
+          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+            ${ev.equipment.map(eq=>`<button class="btn btn-ghost btn-sm simScan" data-id="${eq.id}">${eq.sku}</button>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="section-title">Scan Log <span class="tag">${ev.scanLogs.length} entries</span></div>
+        <div class="scan-log">
+          ${ev.scanLogs.length ? ev.scanLogs.slice().reverse().map(l=>`
+            <div class="scan-log-item">
+              <div><b>${l.equipment}</b><div class="l">${l.action==='out'?'OUT':'IN'} · ${l.qty} units · ${l.by}</div></div>
+              <div class="l">${l.time}</div>
+            </div>`).join('') : `<div class="empty">No scans logged yet</div>`}
+        </div>
+      </div>
+    </div>`;
+}
+function bindScanStation(){
+  const ev = getActiveEvent();
+  document.querySelectorAll('.simScan').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const eq = ev.equipment.find(x=>x.id===b.dataset.id);
+      const action = document.getElementById('scanAction').value;
+      processScan(ev, eq, action);
+    });
+  });
+  const startBtn = document.getElementById('startScanBtn');
+  const stopBtn = document.getElementById('stopScanBtn');
+  if(startBtn) startBtn.addEventListener('click', ()=>{
+    if(typeof Html5Qrcode === 'undefined'){ toast('Camera library unavailable — use simulate buttons.'); return; }
+    scannerInstance = new Html5Qrcode("qr-reader");
+    Html5Qrcode.getCameras().then(cams=>{
+      if(!cams || !cams.length){ toast('No camera found — use simulate buttons.'); return; }
+      scannerInstance.start(cams[0].id, {fps:10, qrbox:220}, decodedText=>{
+        // try to match decoded text to an equipment SKU
+        const eq = ev.equipment.find(e=> decodedText.includes(e.sku)) || ev.equipment[0];
+        const action = document.getElementById('scanAction').value;
+        processScan(ev, eq, action);
+      }, ()=>{});
+      startBtn.classList.add('hidden');
+      stopBtn.classList.remove('hidden');
+    }).catch(()=> toast('Camera permission denied — use simulate buttons.'));
+  });
+  if(stopBtn) stopBtn.addEventListener('click', ()=>{
+    if(scannerInstance){ scannerInstance.stop().then(()=>{ startBtn.classList.remove('hidden'); stopBtn.classList.add('hidden'); }); }
+  });
+}
+function processScan(ev, eq, action){
+  const qty = 1;
+  if(action==='out'){ eq.out = Math.min(eq.total, eq.out + qty); }
+  else { eq.out = Math.max(0, eq.out - qty); }
+  ev.scanLogs.push({id:'sl'+Date.now(), equipment:eq.name, action, qty, by:SESSION.user.name, time: new Date().toISOString().slice(0,16).replace('T',' ')});
+  saveDB();
+  toast(`${eq.name} scanned ${action.toUpperCase()}`);
+  render();
+}
+
+/* ================= FREELANCER: CHECK-IN DESK ================= */
+function pageCheckin(){
+  const ev = getActiveEvent();
+  if(!ev) return emptyEventState();
+  const checkedIn = ev.attendees.filter(a=>a.checkedIn && !a.checkedOut).length;
+  return `
+    <div class="page-head"><div><h1>Check-in Desk</h1><p>${ev.name} · Scan attendee QR to check in / out.</p></div></div>
+    <div class="grid cols-3" style="margin-bottom:18px;">
+      <div class="card stat-card"><div class="stat-label">Registered</div><div class="stat-value">${ev.attendees.length}</div></div>
+      <div class="card stat-card"><div class="stat-label">Currently In</div><div class="stat-value" style="color:var(--live);">${checkedIn}</div></div>
+      <div class="card stat-card"><div class="stat-label">Checked Out</div><div class="stat-value">${ev.attendees.filter(a=>a.checkedOut).length}</div></div>
+    </div>
+    <div class="grid cols-2" style="align-items:start;">
+      <div>
+        <div class="section-title">Camera Scanner</div>
+        <div class="scan-box">
+          <div id="qr-reader-checkin"></div>
+          <div style="margin-top:12px;">
+            <button class="btn btn-ghost btn-sm" id="startCheckinBtn">Start camera</button>
+            <button class="btn btn-ghost btn-sm hidden" id="stopCheckinBtn">Stop camera</button>
+          </div>
+          <div style="margin-top:14px;font-size:12px;color:var(--muted);">Or simulate scanning an attendee:</div>
+          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+            ${ev.attendees.map(a=>`<button class="btn btn-ghost btn-sm simCheckin" data-id="${a.id}">${a.name.split(' ')[0]}</button>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="section-title">Attendee Status</div>
+        ${ev.attendees.map(a=>`
+          <div class="qr-tile">
+            <div class="avatar" style="background:var(--surface3);">${initials(a.name)}</div>
+            <div class="info"><h4>${a.name}</h4><span>${a.ticket} ${a.checkInTime ? '· in at '+a.checkInTime : ''}</span></div>
+            ${a.checkedOut ? '<span class="badge gray">OUT</span>' : a.checkedIn ? '<span class="badge green">IN</span>' : '<span class="badge amber">PENDING</span>'}
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+let checkinScanner = null;
+function bindCheckin(){
+  const ev = getActiveEvent();
+  document.querySelectorAll('.simCheckin').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const a = ev.attendees.find(x=>x.id===b.dataset.id);
+      processCheckin(ev, a);
+    });
+  });
+  const startBtn = document.getElementById('startCheckinBtn');
+  const stopBtn = document.getElementById('stopCheckinBtn');
+  if(startBtn) startBtn.addEventListener('click', ()=>{
+    if(typeof Html5Qrcode === 'undefined'){ toast('Camera library unavailable — use simulate buttons.'); return; }
+    checkinScanner = new Html5Qrcode("qr-reader-checkin");
+    Html5Qrcode.getCameras().then(cams=>{
+      if(!cams || !cams.length){ toast('No camera found — use simulate buttons.'); return; }
+      checkinScanner.start(cams[0].id, {fps:10, qrbox:220}, decodedText=>{
+        const a = ev.attendees.find(x=> decodedText.includes(x.id)) || ev.attendees[0];
+        processCheckin(ev, a);
+      }, ()=>{});
+      startBtn.classList.add('hidden');
+      stopBtn.classList.remove('hidden');
+    }).catch(()=> toast('Camera permission denied — use simulate buttons.'));
+  });
+  if(stopBtn) stopBtn.addEventListener('click', ()=>{
+    if(checkinScanner){ checkinScanner.stop().then(()=>{ startBtn.classList.remove('hidden'); stopBtn.classList.add('hidden'); }); }
+  });
+}
+function processCheckin(ev, a){
+  const now = new Date();
+  const time = now.toTimeString().slice(0,5);
+  if(!a.checkedIn){ a.checkedIn = true; a.checkInTime = time; toast(`${a.name} checked IN at ${time}`); }
+  else if(!a.checkedOut){ a.checkedOut = true; toast(`${a.name} checked OUT`); }
+  else { toast(`${a.name} already checked out`); }
+  saveDB();
+  render();
+}
+
+/* ================= MODAL ================= */
+function openModal(html){
+  const bg = document.createElement('div');
+  bg.className = 'modal-bg';
+  bg.id = 'modalBg';
+  bg.innerHTML = `<div class="modal">${html}</div>`;
+  document.body.appendChild(bg);
+  bg.addEventListener('click', e=>{ if(e.target===bg) closeModal(); });
+  bindModalCommon();
+  bindModalCreates();
+}
+function closeModal(){
+  const bg = document.getElementById('modalBg');
+  if(bg) bg.remove();
+}
+function bindModalCreates(){
+  const neCreate = document.getElementById('neCreate');
+  if(neCreate) neCreate.addEventListener('click', ()=>{
+    const name = document.getElementById('neName').value.trim();
+    const venue = document.getElementById('neVenue').value.trim();
+    const date = document.getElementById('neDate').value || new Date().toISOString().slice(0,10);
+    if(!name){ toast('Please enter an event name'); return; }
+    const id = 'e'+Date.now();
+    DB.events.push({
+      id, companyId: SESSION.companyId, name, venue: venue||'TBD', date, endDate:date, status:'upcoming',
+      livestreamUrl:'', overlay:{title:name, sub:venue||'', sponsor:''},
+      tasks:[], equipment:[], scanLogs:[], attendees:[],
+      analytics:{registered:0, checkedIn:0, noShow:0, peakHour:'-', avgDwell:'-'}
+    });
+    SESSION.activeEventId = id;
+    saveDB();
+    closeModal();
+    toast('Event created');
+    render();
+  });
+
+  const ntCreate = document.getElementById('ntCreate');
+  if(ntCreate) ntCreate.addEventListener('click', ()=>{
+    const ev = getActiveEvent();
+    const title = document.getElementById('ntTitle').value.trim();
+    const assignee = document.getElementById('ntAssignee').value;
+    const due = document.getElementById('ntDue').value || ev.date;
+    if(!title){ toast('Please enter a task title'); return; }
+    ev.tasks.push({id:'t'+Date.now(), title, status:'todo', assignee, due});
+    saveDB(); closeModal(); toast('Task added'); render();
+  });
+
+  const eqCreate = document.getElementById('eqCreate');
+  if(eqCreate) eqCreate.addEventListener('click', ()=>{
+    const ev = getActiveEvent();
+    const name = document.getElementById('eqName').value.trim();
+    const sku = document.getElementById('eqSku').value.trim() || 'ITEM-'+Date.now();
+    const cat = document.getElementById('eqCat').value.trim() || 'General';
+    const total = parseInt(document.getElementById('eqTotal').value) || 1;
+    const ownership = document.getElementById('eqOwnership').value;
+    if(!name){ toast('Please enter an item name'); return; }
+    ev.equipment.push({id:'eq'+Date.now(), name, sku, total, out:0, category:cat, ownership, maintenance:'ok'});
+    saveDB(); closeModal(); toast('Equipment added'); render();
+  });
+
+  const atCreate = document.getElementById('atCreate');
+  if(atCreate) atCreate.addEventListener('click', ()=>{
+    const ev = getActiveEvent();
+    const name = document.getElementById('atName').value.trim();
+    const email = document.getElementById('atEmail').value.trim();
+    const ticket = document.getElementById('atTicket').value;
+    if(!name){ toast('Please enter a name'); return; }
+    ev.attendees.push({id:'a'+Date.now(), name, email: email||'-', ticket, checkedIn:false, checkInTime:null, checkedOut:false});
+    ev.analytics.registered = ev.attendees.length;
+    saveDB(); closeModal(); toast('Attendee added'); render();
+  });
+
+  const crCreate = document.getElementById('crCreate');
+  if(crCreate) crCreate.addEventListener('click', ()=>{
+    const ev = getActiveEvent();
+    const name = document.getElementById('crName').value.trim();
+    const roleOnSite = document.getElementById('crRole').value.trim() || 'Crew';
+    const dayRate = parseFloat(document.getElementById('crRate').value) || 0;
+    const daysWorked = parseInt(document.getElementById('crDays').value) || 1;
+    if(!name){ toast('Please enter a name'); return; }
+    if(!ev.crew) ev.crew = [];
+    ev.crew.push({id:'cr'+Date.now(), userId:null, name, roleOnSite, dayRate, daysWorked, hoursLogged:0, clockedIn:null, paymentStatus:'pending'});
+    saveDB(); closeModal(); toast('Crew member added'); render();
+  });
+
+  const vCreate = document.getElementById('vCreate');
+  if(vCreate) vCreate.addEventListener('click', ()=>{
+    const ev = getActiveEvent();
+    const type = document.getElementById('vType').value.trim() || 'Vehicle';
+    const plate = document.getElementById('vPlate').value.trim() || '-';
+    const driver = document.getElementById('vDriver').value.trim() || '-';
+    const route = document.getElementById('vRoute').value.trim() || '-';
+    const time = document.getElementById('vTime').value || '';
+    if(!ev.vehicles) ev.vehicles = [];
+    ev.vehicles.push({id:'v'+Date.now(), type, plate, driver, route, time: time.replace('T',' '), status:'scheduled'});
+    saveDB(); closeModal(); toast('Trip added'); render();
+  });
+
+  const rfCreate = document.getElementById('rfCreate');
+  if(rfCreate) rfCreate.addEventListener('click', ()=>{
+    const ev = getActiveEvent();
+    const label = document.getElementById('rfLabel').value.trim();
+    const type = document.getElementById('rfType').value;
+    const optionsRaw = document.getElementById('rfOptions').value.trim();
+    const required = document.getElementById('rfRequired').checked;
+    if(!label){ toast('Please enter a field label'); return; }
+    const field = {id:'f_'+Date.now(), label, type, required, builtin:false};
+    if(type==='select') field.options = optionsRaw ? optionsRaw.split(',').map(s=>s.trim()).filter(Boolean) : ['Option 1','Option 2'];
+    if(!ev.registrationFields) ev.registrationFields = [];
+    ev.registrationFields.push(field);
+    saveDB(); closeModal(); toast('Field added'); render();
+  });
+
+  const roCreate = document.getElementById('roCreate');
+  if(roCreate) roCreate.addEventListener('click', ()=>{
+    const client = document.getElementById('roClient').value.trim();
+    const contact = document.getElementById('roContact').value.trim();
+    const qty = parseInt(document.getElementById('roQty').value) || 1;
+    const rate = parseFloat(document.getElementById('roRate').value) || 0;
+    const start = document.getElementById('roStart').value;
+    const end = document.getElementById('roEnd').value || start;
+    if(!client || !start){ toast('Please enter client name and start date'); return; }
+    const item = window.__rentOutTarget;
+    if(!item){ toast('Something went wrong — please retry'); return; }
+    if(!item.externalRentals) item.externalRentals = [];
+    item.externalRentals.push({id:'er'+Date.now(), client, contact, qty, start, end, rate, status:'confirmed', returned:false});
+    saveDB(); closeModal(); toast(`Rented out to ${client}`); render();
+  });
+}
+
+/* ================= INIT ================= */
+render();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('./sw.js').catch(err=> console.warn('SW registration failed', err));
+  });
+}
+
+
+if(CLOUD_ENABLED){
+  cloudPullAll().then(data=>{
+    DB = data;
+    localStorage.setItem(STORE_KEY, JSON.stringify(DB));
+    CLOUD_READY = true;
+    render();
+    toast('Connected to cloud project');
+  }).catch(err=>{
+    console.error('Cloud connect failed', err);
+    toast('Cloud connection failed — using local data');
+  });
+}
+
+</script>
+</body>
+</html>
