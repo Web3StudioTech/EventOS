@@ -1,0 +1,2 @@
+# EventOS
+Event Management Software
